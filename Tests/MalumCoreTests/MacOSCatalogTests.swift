@@ -152,7 +152,9 @@ struct MacOSCatalogTests {
             """)
         #expect(
             problems == [
-                Message(.warn, "macos.toml line 4: dock.pinned_apps: no app is called password_prompts"),
+                Message(
+                    .warn,
+                    "macos.toml line 4: dock.pinned_apps: password_prompts is a part of macOS without an app file"),
                 Message(.warn, "macos.toml line 4: dock.pinned_apps: no app is called zed"),
             ])
         #expect(

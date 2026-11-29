@@ -32,5 +32,6 @@ public enum SystemConfig {
                 The picture every screen shows, by its file name in the `\(Paths.wallpapersFolderName)` folder \
                 in dots, with or without its extension. Left out, the wallpaper stays as it is.
                 """),
-        ])
+        ],
+        settingsCheck: .systemConfig)
 }

@@ -76,6 +76,12 @@ extension MessageText {
         "\(path): a resolution is the width and height in points, such as \"1710x1112\""
     }
 
+    /// `name`, which the key at `path`, written dotted, names, is a part of macOS without an app
+    /// file, so it can't be where an app file is needed, such as the Dock.
+    static func noAppFile(_ path: String, _ name: String) -> MessageText {
+        "\(path): \(name) is a part of macOS without an app file"
+    }
+
     /// No app is called `name`, which the key at `path`, written dotted, names. `nearest` is the
     /// name it may be a typo of.
     static func noApp(_ path: String, _ name: String, nearest: String?) -> MessageText {

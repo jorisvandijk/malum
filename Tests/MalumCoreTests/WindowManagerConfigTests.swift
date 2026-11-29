@@ -70,6 +70,13 @@ struct WindowManagerConfigTests {
             ])
     }
 
+    @Test func floatingWindowOfAnAppThatIsntThereIsLeftOutWithAWarning() {
+        let (config, problems) = load(
+            "[floating_windows.zed]\napp = \"zed\"\n\n[floating_windows.prompts]\napp = \"password_prompts\"\n")
+        #expect(problems.map(\.level) == [.warn])
+        #expect(config?.floats == [FloatRule(app: "com.apple.SecurityAgent", title: nil)])
+    }
+
     @Test func badFloatingWindowsAreErrorsAtTheirOwnLines() {
         let text = """
             [floating_windows.finder]

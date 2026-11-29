@@ -47,6 +47,7 @@ public struct AppConfigFiles {
         var extensions: [String: [String]] = [:]
         var broken: Set<String> = []
         var waiting: Set<String> = []
+        let apps = AppNames.installed(files: files, paths: paths)
         for fileName in names {
             let name = (fileName as NSString).deletingPathExtension
             guard let app = AppConfigs.app(named: name) else {
@@ -58,7 +59,7 @@ public struct AppConfigFiles {
                 waiting.insert(name)
                 continue
             }
-            guard let settings = read(app, from: "\(folder)/\(fileName)", report: report) else {
+            guard let settings = read(app, from: "\(folder)/\(fileName)", apps: apps, report: report) else {
                 broken.insert(name)
                 continue
             }
@@ -109,8 +110,11 @@ public struct AppConfigFiles {
         }
     }
 
-    /// What `app` asks for in its file at `path`, or nil when an error in it stops it.
-    private func read(_ app: AppConfig, from path: String, report: (Message) -> Void) -> AppSettings? {
+    /// What `app` asks for in its file at `path`, with each app's name looked up in `apps`, or nil
+    /// when an error in it stops it.
+    private func read(
+        _ app: AppConfig, from path: String, apps: AppNames, report: (Message) -> Void
+    ) -> AppSettings? {
         let fileName = Paths.appFile(named: app.name)
         let fixFirst = Message.needsFix(.writeAppFiles(of: app.name), path)
         var reader: TableReader
@@ -124,7 +128,7 @@ public struct AppConfigFiles {
             report(.failed(.writeAppFiles(of: app.name), error))
             return nil
         }
-        let settings = app.read(&reader, home: paths.home, apps: .installed(files: files, paths: paths))
+        let settings = app.read(&reader, home: paths.home, apps: apps)
         reader.problems.map(\.message).forEach(report)
         guard !reader.hasErrors else {
             report(fixFirst)

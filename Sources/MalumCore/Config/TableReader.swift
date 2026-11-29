@@ -64,7 +64,7 @@ struct TableReader {
     mutating func path(of name: String, at path: [String], in apps: AppNames) -> String? {
         guard bundleID(of: name, at: path, in: apps) != nil else { return nil }
         guard let found = apps.app(name)?.path else {
-            add(.warn, at: path, .noApp(Self.dotted(path), name, nearest: nil))
+            add(.warn, at: path, .noAppFile(Self.dotted(path), name))
             return nil
         }
         return found

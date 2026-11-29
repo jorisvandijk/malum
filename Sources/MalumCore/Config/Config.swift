@@ -87,9 +87,11 @@ public struct Config: Sendable {
             for (key, text) in schema.problems(in: table, at: [module]) {
                 reader.add(.error, at: [module, key], text)
             }
-            schema.settingsCheck?.check(table, at: [module], in: &reader)
+            schema.settingsCheck?.check(table, at: [module], apps: apps, in: &reader)
         }
-        guard reader.problems.count == before, case .table(let table) = value else { return nil }
+        // A warning, such as a terminal that isn't installed yet, leaves the settings working.
+        let errors = reader.problems.dropFirst(before).filter { $0.level == .error }
+        guard errors.isEmpty, case .table(let table) = value else { return nil }
         return table
     }
 
@@ -115,7 +117,7 @@ public struct Config: Sendable {
             Self.checkSwitch(in: reader.document, at: [], of: module, in: &reader)
         } else {
             let parts = Self.parts(of: table, schema: schema, in: &reader)
-            table = Self.check(parts, of: module, schema: schema, in: &reader)
+            table = Self.check(parts, of: module, schema: schema, apps: apps, in: &reader)
         }
         problems += reader.problems + checked
         // A warning in the check, such as an app that isn't installed yet, leaves the rest working.
@@ -148,7 +150,8 @@ public struct Config: Sendable {
 
     /// Checks each of `parts`, by path, against `module`'s `schema`, and gives them back as one table.
     private static func check(
-        _ parts: [[String]: ConfigTable], of module: String, schema: ConfigSchema, in reader: inout TableReader
+        _ parts: [[String]: ConfigTable], of module: String, schema: ConfigSchema, apps: AppNames,
+        in reader: inout TableReader
     ) -> ConfigTable {
         var table: ConfigTable = [:]
         for (path, part) in parts {
@@ -156,7 +159,7 @@ public struct Config: Sendable {
             for (key, problem) in schema.problems(in: part, at: path) where key != ConfigSchema.switchKey {
                 reader.add(.error, at: path + [key], problem)
             }
-            schema.settingsCheck?.check(part, at: path, in: &reader)
+            schema.settingsCheck?.check(part, at: path, apps: apps, in: &reader)
             table.merge(part) { first, _ in first }
         }
         return table

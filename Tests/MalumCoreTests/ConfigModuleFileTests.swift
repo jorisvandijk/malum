@@ -127,6 +127,26 @@ struct ConfigModuleFileTests {
         #expect(config.moduleSettings["keyboard"]?.apps == .sample)
     }
 
+    @Test func newlyInstalledAppAloneChangesNoModule() {
+        var config = Config(schemas: ["keyboard": ConfigSchema(about: "Keys.", settings: [:], fileCheck: .keyboard)])
+        let file = "/dots/keyboard.toml"
+        let keyboard = "[hyper]\nkey = \"caps_lock\"\n"
+        _ = config.load("", from: path, moduleFiles: ["keyboard": .text(path: file, keyboard)], apps: AppNames())
+        let report = config.load("", from: path, moduleFiles: ["keyboard": .text(path: file, keyboard)], apps: .sample)
+        #expect(report.changed.isEmpty)
+        #expect(config.moduleSettings["keyboard"]?.apps.bundleID(of: "kitty") == "net.kovidgoyal.kitty")
+    }
+
+    @Test func terminalNoAppHasIsAWarning() {
+        var config = Config(schemas: [SystemConfig.id: SystemConfig.schema])
+        let report = config.load("[system_config]\nenabled = true\nterminal = \"kity\"\n", from: path, apps: .sample)
+        #expect(
+            report.problems.map(\.message) == [
+                Message(.warn, "malum.toml line 3: system_config.terminal: no app is called kity, did you mean kitty?")
+            ])
+        #expect(report.kept.isEmpty)
+    }
+
     @Test func switchInAFileTheModuleChecksIsReportedOnce() {
         var config = Config(schemas: ["keyboard": ConfigSchema(about: "Keys.", settings: [:], fileCheck: .keyboard)])
         let file = "/dots/keyboard.toml"
