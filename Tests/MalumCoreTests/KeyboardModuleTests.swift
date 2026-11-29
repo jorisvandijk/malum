@@ -20,7 +20,7 @@ struct KeyboardModuleTests {
     private let launcher = RecordingModule(id: "launcher")
     let logWriter = RecordingLogWriter()
     /// caps lock as the hyper key, and the launcher on hyper+space.
-    private let launcherKey = "[hyper]\nkey = \"caps_lock\"\n\n[shortcuts]\n\"hyper+space\" = \"launcher\"\n"
+    private let launcherKey = "[hyper]\nkey = \"caps_lock\"\n\n[shortcuts]\n\"hyper+space\" = \"malum.launcher\"\n"
     private var marker: String { "\(paths.stateDirectory)/\(KeyRemapper.markerName)" }
 
     /// The module, off, running its commands through `runner`.

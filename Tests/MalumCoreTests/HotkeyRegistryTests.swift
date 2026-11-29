@@ -9,7 +9,7 @@ struct HotkeyRegistryTests {
         [shortcuts]
         "cmd+h" = "hide_all"
         "hyper+f" = "com.apple.finder"
-        "hyper+space" = "launcher"
+        "hyper+space" = "malum.launcher"
         """
 
     /// The registry for `text` and the modules in `offers`, with those in `switchedOn` running.
@@ -72,7 +72,7 @@ struct HotkeyRegistryTests {
     }
 
     @Test func bindingOnAFixedKeyIsAnErrorAtItsLine() throws {
-        let registry = try registry("[shortcuts]\n\"cmd+m\" = \"launcher\"\n", offers: offers())
+        let registry = try registry("[shortcuts]\n\"cmd+m\" = \"malum.launcher\"\n", offers: offers())
         #expect(
             registry.problems == [
                 ConfigProblem(
@@ -82,17 +82,18 @@ struct HotkeyRegistryTests {
     }
 
     @Test func actionNoModuleOffersIsAnErrorAtItsLine() throws {
-        let registry = try registry("[shortcuts]\n\"hyper+h\" = \"clipboard_history\"\n", offers: offers())
+        let registry = try registry("[shortcuts]\n\"hyper+h\" = \"malum.clipboard_history\"\n", offers: offers())
         #expect(
             registry.problems == [
                 ConfigProblem(
-                    .error, file: "keyboard.toml", line: 2, "shortcuts.\"hyper+h\": no module offers clipboard_history")
+                    .error, file: "keyboard.toml", line: 2,
+                    "shortcuts.\"hyper+h\": no module offers malum.clipboard_history")
             ])
         #expect(registry.target(for: try hotkey(hyper, "h")) == nil)
     }
 
     @Test func switchedOffModuleWarnsOnceAndGetsNoKeys() throws {
-        let text = "[shortcuts]\n\"hyper+l\" = \"launcher\"\n\"hyper+space\" = \"launcher\"\n"
+        let text = "[shortcuts]\n\"hyper+l\" = \"malum.launcher\"\n\"hyper+space\" = \"malum.launcher\"\n"
         let registry = try registry(text, offers: offers(), switchedOn: ["window_manager"])
         #expect(
             registry.problems == [
@@ -103,7 +104,7 @@ struct HotkeyRegistryTests {
 
     @Test func fixedKeyOfASwitchedOffModuleIsFree() throws {
         let registry = try registry(
-            "[shortcuts]\n\"cmd+m\" = \"launcher\"\n", offers: offers(), switchedOn: ["launcher"])
+            "[shortcuts]\n\"cmd+m\" = \"malum.launcher\"\n", offers: offers(), switchedOn: ["launcher"])
         #expect(registry.target(for: try hotkey([.cmd], "m"))?.module == "launcher")
         #expect(registry.problems.isEmpty)
     }

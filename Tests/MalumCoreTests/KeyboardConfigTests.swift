@@ -21,7 +21,7 @@ struct KeyboardConfigTests {
 
             [shortcuts]
             "hyper+f" = "com.apple.finder"
-            "hyper+space" = "launcher"
+            "hyper+space" = "malum.launcher"
             "shift+ctrl+return" = "net.kovidgoyal.kitty"
             """)
         let hyper = Set(Modifier.allCases)
@@ -71,7 +71,8 @@ struct KeyboardConfigTests {
 
     @Test func shortcutThatIsntOneIsAnError() {
         let reading = KeyboardConfig.read(
-            "[shortcuts]\n\"ctrl+\" = \"launcher\"\n\"super+a\" = \"launcher\"\n\"ctrl+ctrl+a\" = \"launcher\"\n")
+            "[shortcuts]\n\"ctrl+\" = \"malum.launcher\"\n\"super+a\" = \"malum.launcher\"\n\"ctrl+ctrl+a\" = \"malum.launcher\"\n"
+        )
         #expect(reading.config == nil)
         let shortcut = "a shortcut is modifiers and a key name joined by +, such as \"hyper+b\" or \"ctrl+cmd+h\""
         #expect(
@@ -84,7 +85,7 @@ struct KeyboardConfigTests {
 
     @Test func shortcutWrittenTwiceIsAnError() {
         let reading = KeyboardConfig.read(
-            "[shortcuts]\n\"ctrl+cmd+h\" = \"clipboard\"\n\"cmd+ctrl+h\" = \"launcher\"\n")
+            "[shortcuts]\n\"ctrl+cmd+h\" = \"malum.clipboard\"\n\"cmd+ctrl+h\" = \"malum.launcher\"\n")
         #expect(reading.config == nil)
         #expect(
             reading.problems.map(\.message) == [
@@ -99,7 +100,8 @@ struct KeyboardConfigTests {
 
     @Test func unknownTablesAndKeysAreOnlyWarnings() {
         let reading = KeyboardConfig.read(
-            "[shortcuts]\n\"hyper+a\" = \"launcher\"\n\n[ctrl]\nb = \"launcher\"\n\n[hyper]\nside = \"left\"\n")
+            "[shortcuts]\n\"hyper+a\" = \"malum.launcher\"\n\n[ctrl]\nb = \"malum.launcher\"\n\n[hyper]\nside = \"left\"\n"
+        )
         #expect(reading.config?.bindings.count == 1)
         #expect(
             reading.problems.map(\.message) == [
@@ -110,7 +112,7 @@ struct KeyboardConfigTests {
 
     @Test func unknownKeyNamesAreErrorsAtTheirLines() {
         let reading = KeyboardConfig.read(
-            "[remaps]\nenter = \"tab\"\ngrave = \"bksp\"\n\n[shortcuts]\n\"hyper+esc\" = \"launcher\"\n")
+            "[remaps]\nenter = \"tab\"\ngrave = \"bksp\"\n\n[shortcuts]\n\"hyper+esc\" = \"malum.launcher\"\n")
         #expect(reading.config == nil)
         #expect(
             reading.problems.map(\.message) == [
@@ -140,13 +142,23 @@ struct KeyboardConfigTests {
         let reading = KeyboardConfig.read(
             "[shortcuts]\n\"hyper+a\" = 3\n\"hyper+b\" = \"\"\n\"hyper+c\" = \"com.example app\"\n")
         #expect(reading.config == nil)
-        let action = "should be an app's bundle ID or a module's action, such as \"launcher\""
+        let action = "should be an app's bundle ID or a Malum action, such as \"malum.launcher\""
         #expect(
             reading.problems.map(\.message) == [
                 Message(.error, "keyboard.toml line 2: shortcuts.\"hyper+a\" \(action)"),
                 Message(.error, "keyboard.toml line 3: shortcuts.\"hyper+b\" \(action)"),
                 Message(
                     .error, "keyboard.toml line 4: shortcuts.\"hyper+c\": a bundle ID can't be empty or hold spaces"),
+            ])
+    }
+
+    @Test func actionWithoutMalumStillWorksWithAWarning() {
+        let reading = KeyboardConfig.read("[shortcuts]\n\"hyper+space\" = \"launcher\"\n")
+        #expect(reading.config?.bindings.map(\.action) == [.module("launcher")])
+        let warning = "write \"malum.launcher\", since \"launcher\" stops working in the next release"
+        #expect(
+            reading.problems.map(\.message) == [
+                Message(.warn, "keyboard.toml line 2: shortcuts.\"hyper+space\": \(warning)")
             ])
     }
 
@@ -161,7 +173,7 @@ struct KeyboardConfigTests {
     }
 
     @Test func tableThatIsntATableIsAnError() {
-        let reading = KeyboardConfig.read("shortcuts = \"launcher\"\n")
+        let reading = KeyboardConfig.read("shortcuts = \"malum.launcher\"\n")
         #expect(reading.config == nil)
         #expect(
             reading.problems.map(\.message) == [Message(.error, "keyboard.toml line 1: shortcuts should be a table")])

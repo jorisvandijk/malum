@@ -22,7 +22,7 @@ Lets cmd+H, cmd+M and cmd+option+M hide an app or minimise a window. Left off, t
 
 ### `split_step_percent`
 
-How far `split_left`, `split_right`, `split_taller` and `split_shorter` move a border, in percent of the area. 5 when it's left out.
+How far `malum.split_left`, `malum.split_right`, `malum.split_taller` and `malum.split_shorter` move a border, in percent of the area. 5 when it's left out.
 
 - Value: a whole number from 1 to 25
 

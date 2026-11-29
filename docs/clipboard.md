@@ -16,11 +16,11 @@ paste = true
 - `size`: how many copies the history keeps, at least 1. The oldest go first. Making it smaller drops the oldest straight away.
 - `paste`: picking an entry pastes it into the app below, besides putting it on the clipboard. With `false` it's only put on the clipboard.
 
-The module needs Accessibility, to paste. Its action is `clipboard`, which you bind to a key in `keyboard.toml`:
+The module needs Accessibility, to paste. Its action is `malum.clipboard`, which you bind to a key in `keyboard.toml`:
 
 ```toml
 [shortcuts]
-"hyper+h" = "clipboard"
+"hyper+h" = "malum.clipboard"
 ```
 
 ## What it keeps

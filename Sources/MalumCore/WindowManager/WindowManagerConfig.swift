@@ -71,8 +71,8 @@ struct WindowManagerConfig: Equatable, Sendable {
                         .flag, [.own(windowsTable, allowKey)]),
                     CatalogSetting(
                         splitStepKey,
-                        "How far `split_left`, `split_right`, `split_taller` and `split_shorter` move a border, "
-                            + "in percent of the area. \(defaultSplitStep) when it's left out.",
+                        "How far `malum.split_left`, `malum.split_right`, `malum.split_taller` and `malum.split_shorter` "
+                            + "move a border, in percent of the area. \(defaultSplitStep) when it's left out.",
                         .count(splitSteps), [.own(windowsTable, splitStepKey)]),
                 ]),
             CatalogTable(
