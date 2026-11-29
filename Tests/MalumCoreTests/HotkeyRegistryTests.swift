@@ -8,7 +8,7 @@ struct HotkeyRegistryTests {
     private static let text = """
         [shortcuts]
         "cmd+h" = "hide_all"
-        "hyper+f" = "com.apple.finder"
+        "hyper+f" = "finder"
         "hyper+space" = "malum.launcher"
         """
 
@@ -16,7 +16,7 @@ struct HotkeyRegistryTests {
     private func registry(
         _ text: String = text, offers: [String: HotkeyOffer], switchedOn: Set<String>? = nil
     ) throws -> HotkeyRegistry {
-        let config = try #require(KeyboardConfig.read(text).config)
+        let config = try #require(KeyboardConfig.read(text, apps: .sample).config)
         return HotkeyRegistry(
             bindings: config.bindings, offers: offers, switchedOn: switchedOn ?? Set(offers.keys),
             lines: TOMLLines(text))
@@ -110,7 +110,7 @@ struct HotkeyRegistryTests {
     }
 
     @Test func appsWithNoModuleToOpenThemWarnOnce() throws {
-        let text = "[shortcuts]\n\"hyper+b\" = \"com.bitwarden.desktop\"\n\"hyper+f\" = \"com.apple.finder\"\n"
+        let text = "[shortcuts]\n\"hyper+b\" = \"bitwarden\"\n\"hyper+f\" = \"finder\"\n"
         let registry = try registry(text, offers: ["launcher": HotkeyOffer(actions: ["launcher"])])
         #expect(
             registry.problems == [

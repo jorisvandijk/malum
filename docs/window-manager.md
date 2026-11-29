@@ -17,12 +17,12 @@ The module needs Accessibility. Until it's granted, the module waits, and the [m
 
 ## Run or raise
 
-A shortcut in `keyboard.toml` whose value is a bundle ID opens that app:
+A shortcut in `keyboard.toml` whose value is an app's [name](app-names.md) opens that app:
 
 ```toml
 [shortcuts]
-"hyper+f" = "com.apple.finder"
-"hyper+return" = "net.kovidgoyal.kitty"
+"hyper+f" = "finder"
+"hyper+return" = "kitty"
 ```
 
 Pressing it starts the app when it isn't running. When it is, Malum shows it if it's hidden, brings it to the front, opens a new window when it has none, and brings back a minimised window when every window is minimised. Pressing it again while the app is already in front does nothing.
@@ -94,15 +94,15 @@ A floating window is left where it is. Dialogs, panels, sheets, modal windows, w
 ```toml
 # Every window of this app floats.
 [floating_windows.system_settings]
-app = "com.apple.systempreferences"
+app = "system_settings"
 
 # Only windows whose title matches the pattern float.
 [floating_windows.picture_in_picture]
-app = "org.mozilla.librewolf"
+app = "librewolf"
 title = "^Picture-in-Picture$"
 ```
 
-`app` is a bundle ID, and `title` is a regular expression. A title that isn't a valid expression is a config error at its line, and only that one is left out.
+`app` is an app's [name](app-names.md), such as `password_prompts`, and `title` is a regular expression. A rule for an app that isn't installed is left out, with a warning. A title that isn't a valid expression is a config error at its line, and only that one is left out.
 
 ### Floating a window by hand
 
@@ -124,7 +124,7 @@ The window manager's action `malum.inspect_window` shows what Malum sees in a wi
 "hyper+i" = "malum.inspect_window"
 ```
 
-The key dims the screens a little and shows a crosshair. Click any window to see its app, bundle ID, title, role and subrole, frame (size and top left corner, in points from the top left of the screen with the menu bar), workspace (the keys that raise its app) and whether the window manager manages it, or why it floats. The click doesn't reach the window. Esc cancels. Copy puts the whole report on the clipboard, and esc closes it. Inspecting changes nothing.
+The key dims the screens a little and shows a crosshair. Click any window to see its app, bundle ID, name in dots, title, role and subrole, frame (size and top left corner, in points from the top left of the screen with the menu bar), workspace (the keys that raise its app) and whether the window manager manages it, or why it floats. The click doesn't reach the window. Esc cancels. Copy puts the whole report on the clipboard, and esc closes it. Inspecting changes nothing.
 
 ## window_manager.toml
 

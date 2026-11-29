@@ -13,7 +13,7 @@ extension AppConfigsTests {
             close = ["h", "ctrl+q"]
 
             [browser]
-            app = "net.librewolf.librewolf"
+            app = "librewolf"
 
             [reload]
             auto_reload = true
@@ -106,7 +106,11 @@ extension AppConfigsTests {
                     MessageText(
                         "shortcuts.down should be a shortcut: modifiers cmd, ctrl, option, shift, fn or hyper, then "
                             + "a key, joined by +, such as \"ctrl+option+k\", or a list of them")),
-                Message(.error, "browser.app should be an app's bundle ID, such as \"net.librewolf.librewolf\""),
+                Message(
+                    .error,
+                    MessageText(
+                        "browser.app should be an app's name, its file name in lowercase with _ between words, such as "
+                            + "\"bitwarden\"")),
                 Message(
                     .error,
                     MessageText(

@@ -29,9 +29,11 @@ extension Catalog {
 
     /// What the curated tables in `reader`'s file ask for, Malum's own values first, adding a problem
     /// to `reader` for each value that's wrong and a warning for each key no table takes. A path in
-    /// the home folder is filled in with `home`, and each preference value is written by `document`.
+    /// the home folder is filled in with `home`, an app's name with what `apps` knows of it, and each
+    /// preference value is written by `document`.
     func read(
-        _ reader: inout TableReader, home: String, document: (ConfigValue) -> String? = PlistText.document
+        _ reader: inout TableReader, home: String, apps: AppNames = AppNames(),
+        document: (ConfigValue) -> String? = PlistText.document
     ) -> Reading {
         var reading = Reading()
         for item in always {
@@ -45,20 +47,18 @@ extension Catalog {
                 }
                 continue
             }
+            let fill = CatalogSetting.Fill(home: home, apps: apps)
             if let entries = table.entries {
-                for item in entryWrites(fields, of: entries, at: table.path, &reader, home: home) {
+                for item in entryWrites(fields, of: entries, at: table.path, &reader, fill) {
                     reading.add(item.write, to: item.target, at: item.path, document: document)
                 }
                 continue
             }
             reader.unknownKeys(fields, at: table.path, known: table.settings.map(\.name) + parts(of: table.path))
             for setting in table.settings {
-                guard let given = fields[setting.name] else { continue }
                 let path = table.path + [setting.name]
-                guard let writes = setting.writes(for: given, home: home) else {
-                    reader.expect(path, setting.value)
-                    continue
-                }
+                guard let given = fields[setting.name], let writes = setting.writes(for: given, at: path, &reader, fill)
+                else { continue }
                 for (target, write) in zip(setting.targets, writes) {
                     reading.add(write, to: target, at: path, document: document)
                 }
@@ -69,10 +69,10 @@ extension Catalog {
 
     /// The tables Malum's own code reads, from what the curated tables in `reader`'s file ask for,
     /// for a file whose settings Malum acts on itself, such as `keyboard.toml`, with the problems
-    /// `read(_:home:document:)` and `tables(_:_:)` find. A path in the home folder is filled in with
-    /// `home`.
-    func own(_ reader: inout TableReader, home: String) -> ConfigTable {
-        tables(read(&reader, home: home).files, &reader)
+    /// `read(_:home:apps:document:)` and `tables(_:_:)` find. A path in the home folder is filled in
+    /// with `home`, and an app's name with what `apps` knows of it.
+    func own(_ reader: inout TableReader, home: String, apps: AppNames = AppNames()) -> ConfigTable {
+        tables(read(&reader, home: home, apps: apps).files, &reader)
     }
 
     /// One thing an entry of an entries table writes, with the key in dots that asks for it.
@@ -87,28 +87,30 @@ extension Catalog {
 
     /// What the entries in `fields`, the entries table at `path`, write, with an error in `reader`
     /// for each setting an entry lacks or has wrong and a warning for each key it shouldn't have. A
-    /// path in the home folder is filled in with `home`.
+    /// path in the home folder and an app's name are filled in from `fill`.
     private func entryWrites(
         _ fields: ConfigTable, of entries: CatalogEntries, at path: [String], _ reader: inout TableReader,
-        home: String
+        _ fill: CatalogSetting.Fill
     ) -> [EntryWrite] {
         var writes: [EntryWrite] = []
         for (name, value) in fields.sorted(by: { $0.key < $1.key }) {
             guard let entry = reader.table(value, at: path + [name]) else { continue }
-            writes += self.writes(of: entry, in: entries, at: path + [name], &reader, home: home)
+            writes += self.writes(of: entry, in: entries, at: path + [name], &reader, fill)
         }
         return writes
     }
 
-    /// What the entry `entry`, at `path`, writes, with the problems `entryWrites(_:of:at:_:home:)`
-    /// finds.
+    /// What the entry `entry`, at `path`, writes, with the problems
+    /// `entryWrites(_:of:at:_:_:)` finds. An entry with a setting that's wrong, or that names an app
+    /// that isn't there, writes nothing.
     private func writes(
         of entry: ConfigTable, in entries: CatalogEntries, at path: [String], _ reader: inout TableReader,
-        home: String
+        _ fill: CatalogSetting.Fill
     ) -> [EntryWrite] {
         reader.unknownKeys(entry, at: path, known: entries.settings.map(\.name))
         var wanted: [(setting: CatalogSetting, writes: [CatalogSetting.Write])] = []
         var items: [String] = []
+        var isWrong = false
         for setting in entries.settings {
             guard let given = entry[setting.name] else {
                 if !entries.optional.contains(setting.name) {
@@ -116,13 +118,14 @@ extension Catalog {
                 }
                 continue
             }
-            guard let writes = setting.writes(for: given, home: home) else {
-                reader.expect(path + [setting.name], setting.value)
+            guard let writes = setting.writes(for: given, at: path + [setting.name], &reader, fill) else {
+                isWrong = true
                 continue
             }
             if setting.name == entries.each { items = TableReader.texts(given) ?? [] }
             wanted.append((setting, writes))
         }
+        guard !isWrong else { return [] }
         let item = entries.each.map(CatalogEntries.item)
         let name = path.last ?? ""
         return wanted.flatMap { setting, writes in

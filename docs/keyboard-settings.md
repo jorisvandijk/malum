@@ -26,4 +26,4 @@ Keys that type as another key, on every keyboard, while Malum runs. The hyper ke
 Shortcuts and what they do.
 
 - Keys: a shortcut: modifiers `ctrl`, `option`, `cmd`, `shift` or `hyper` for all four, then a key name, joined by `+`, such as "hyper+b" or "ctrl+cmd+h"
-- Values: what it does: an app's bundle ID, which the window manager runs or raises, or a Malum action, such as "malum.launcher"
+- Values: what it does: an app's name, which the window manager runs or raises, or a Malum action, such as "bitwarden" or "malum.launcher"

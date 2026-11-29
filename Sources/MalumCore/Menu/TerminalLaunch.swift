@@ -2,7 +2,7 @@
 /// `terminal` in `[system_config]` names, instead of in the popup. The window keeps a shell open
 /// after the command ends, so its output stays to read.
 public struct TerminalLaunch: Equatable, Sendable {
-    /// The setting in `[system_config]` that names the terminal app by its bundle ID.
+    /// The setting in `[system_config]` that names the terminal app, such as `kitty`.
     public static let key = "terminal"
     /// The option terminal apps take for the program to run in the new window.
     private static let programOption = "-e"
@@ -19,9 +19,11 @@ public struct TerminalLaunch: Equatable, Sendable {
     public var arguments: [String] { [Self.programOption] + program }
 
     /// Opens `executable` with `command`, such as `["run"]`, through `shell` in the terminal that
-    /// `settings` names. Nil when `settings` names none, so the popup shows the output instead.
-    public init?(settings: ConfigTable?, executable: String, command: [String], shell: String) {
-        guard case .string(let bundleID)? = settings?[Self.key], AppBundle.isBundleID(bundleID) else { return nil }
+    /// `settings` names. Nil when `settings` names none, or no app has that name, so the popup shows
+    /// the output instead.
+    public init?(settings: ModuleSettings?, executable: String, command: [String], shell: String) {
+        guard case .string(let name)? = settings?.table[Self.key], let bundleID = settings?.apps.bundleID(of: name)
+        else { return nil }
         self.bundleID = bundleID
         let line = ([executable] + command).map(Escaping.shell).joined(separator: " ")
         let script = "\(line); exec \(Escaping.shell(shell)) \(Self.loginOption)"

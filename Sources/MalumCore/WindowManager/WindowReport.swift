@@ -20,6 +20,8 @@ struct WindowReport: Equatable, Sendable {
     let app: String?
     /// Its app's bundle ID, or nil when it has none.
     let bundleID: String?
+    /// The name dots uses for its app, such as `bitwarden`, or nil when the app has none.
+    let dotsName: String?
     /// What it says about itself.
     let facts: WindowFacts
     /// Where it is, in Accessibility's coordinates, or nil when it doesn't say.

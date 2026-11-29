@@ -56,7 +56,7 @@ malum token
 
 ## Config
 
-Malum's settings live in `malum.toml`, at the top of your dots folder. Each module has its own table in it, named after the module, such as `[system_config]`. Every setting is listed in the [config reference](docs/config.md).
+Malum's settings live in `malum.toml`, at the top of your dots folder. Each module has its own table in it, named after the module, such as `[system_config]`. Every setting is listed in the [config reference](docs/config.md). Every file names apps the same way, such as `bitwarden`, as the [app names page](docs/app-names.md) explains.
 
 When the app starts, it reads `malum.toml`. While it runs, saving the file is enough: the app sees the change and reads the file again. Saving without changing anything does nothing. `malum reload` makes the app read the file again even when nothing changed.
 

@@ -26,8 +26,8 @@ grave = "delete_forward"
 non_us_backslash = "grave"
 
 [shortcuts]
-"hyper+f" = "com.apple.finder"
-"hyper+return" = "net.kovidgoyal.kitty"
+"hyper+f" = "finder"
+"hyper+return" = "kitty"
 "ctrl+cmd+h" = "malum.clipboard"
 ```
 
@@ -50,8 +50,7 @@ Each line is a shortcut and what it does. A shortcut is its modifiers, `ctrl`, `
 The value is what the key does:
 
 - Text that starts with `malum.` is an action one of Malum's modules offers, such as `malum.launcher`, named in that module's docs. An action no module offers is a config error at its line.
-- Other text with a dot is an app's bundle ID. The keyboard module opens no apps itself: it hands these keys to the [window manager](window-manager.md), which runs or raises the app. While the window manager is off, the key goes on to the front app as a normal shortcut, and the menu bar shows a warning on the module's line.
-- Text without a dot is an action written the old way, without `malum.`. It still works until the next release, with a warning at its line.
+- Any other text is an app's [name](app-names.md), such as `bitwarden`. The keyboard module opens no apps itself: it hands these keys to the [window manager](window-manager.md), which runs or raises the app. While the window manager is off, the key goes on to the front app as a normal shortcut, and the menu bar shows a warning on the module's line. A name no installed app has is a warning at its line, and that shortcut is left out.
 
 ### Key names
 

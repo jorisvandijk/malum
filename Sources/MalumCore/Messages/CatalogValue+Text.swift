@@ -23,7 +23,7 @@ extension CatalogValue: CustomStringConvertible {
         case .path:
             "a path, starting with \(Self.homePrefix) in your home folder or / outside it"
         case .app:
-            "an app's bundle ID, such as \"net.librewolf.librewolf\""
+            MessageText.appName.description
         case .text:
             "text that isn't empty"
         case .color:
@@ -81,13 +81,13 @@ extension CatalogList: CustomStringConvertible {
         case .keyboardLayouts:
             "a list of at least one keyboard layout, each " + CatalogValue.oneOf(Self.layouts.map(\.word))
         case .dockApps:
-            "a list of apps' full paths, such as \"/Applications/Safari.app\""
+            "a list of apps' names, such as \"safari\""
         case .dockFolders:
             "a list of folders' full paths, such as \"/Users/you/Downloads\""
         case .hosts:
             "a list of at least one host name or pattern, such as \"github.com\" or \"*.example.com\""
         case .apps:
-            "a list of apps' bundle IDs, such as \"net.librewolf.librewolf\""
+            "a list of apps' names, such as \"librewolf\""
         case .names:
             "a list of names, each not empty, not starting with a dot and without /, such as \"Documents\""
         }

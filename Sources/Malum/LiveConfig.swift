@@ -172,6 +172,8 @@ final class LiveConfig {
 
     /// Each module's last good settings, by the module's id.
     var settings: [String: ConfigTable] { reloader.settings }
+    /// Each module's last good settings, with the apps their names were looked up in, by the module's id.
+    var moduleSettings: [String: ModuleSettings] { reloader.moduleSettings }
 
     /// Watches `files` in the folder of `path`, the `malum.toml` the last load looked for, when they
     /// aren't watched already.

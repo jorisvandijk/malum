@@ -77,6 +77,8 @@ final class WindowManagerModule: Module {
     @ObservationIgnored private let log: Log
     /// The settings last given.
     @ObservationIgnored private var config = WindowManagerConfig()
+    /// The apps installed when the settings were read, for the names the inspector shows.
+    @ObservationIgnored private var apps = AppNames()
     /// One tracker for each app whose windows it fills the screen with, by process ID.
     @ObservationIgnored private var trackers: [Int32: AppTracker] = [:]
     /// Whether the module runs, so a late look at an app doesn't start tracking it after a stop.
@@ -109,6 +111,7 @@ final class WindowManagerModule: Module {
     func apply(_ settings: ModuleSettings) {
         // The config only hands over settings that read without errors, so nothing is reported.
         config = WindowManagerConfig.read(settings.table) { _, _ in }
+        apps = settings.apps
         for tracker in trackers.values {
             tracker.config = config
         }
@@ -184,7 +187,7 @@ final class WindowManagerModule: Module {
 
     /// Lets the user click a window and shows what it is.
     private func inspect() async {
-        await inspector.inspect(keys: routes.appKeys, handling: handling(of:app:))
+        await inspector.inspect(keys: routes.appKeys, apps: apps, handling: handling(of:app:))
     }
 
     /// Floats the focused window of the app in front, or puts it back in its place when it was

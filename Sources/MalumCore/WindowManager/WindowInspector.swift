@@ -24,9 +24,10 @@ final class WindowInspector {
     }
 
     /// Waits for a click on a window and shows its report. `keys` gives each app's workspace keys,
-    /// and `handling` what the window manager does with the window. A click on nothing shows nothing.
+    /// `apps` the name dots uses for it, and `handling` what the window manager does with the
+    /// window. A click on nothing shows nothing.
     func inspect(
-        keys: [String: [Hotkey]], handling: (PointedWindow, RunningApp?) -> WindowReport.Handling
+        keys: [String: [Hotkey]], apps: AppNames, handling: (PointedWindow, RunningApp?) -> WindowReport.Handling
     ) async {
         guard !isPicking else { return }
         isPicking = true
@@ -39,7 +40,8 @@ final class WindowInspector {
         }
         let app = watcher.runningApps().first { $0.pid == pointed.pid }
         let report = WindowReport(
-            app: app?.name, bundleID: app?.bundleID, facts: pointed.window.facts, frame: pointed.window.frame,
+            app: app?.name, bundleID: app?.bundleID, dotsName: app?.bundleID.flatMap(apps.name(ofBundleID:)),
+            facts: pointed.window.facts, frame: pointed.window.frame,
             keys: app?.bundleID.flatMap { keys[$0] } ?? [], handling: handling(pointed, app))
         system.panel.show(report.lines) { [weak self] in self?.copy(report) }
     }

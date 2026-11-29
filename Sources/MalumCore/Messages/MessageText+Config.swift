@@ -76,9 +76,18 @@ extension MessageText {
         "\(path): a resolution is the width and height in points, such as \"1710x1112\""
     }
 
-    /// The bundle ID at `path`, written dotted, is empty or holds spaces.
-    static func notBundleID(_ path: String) -> MessageText {
-        "\(path): a bundle ID can't be empty or hold spaces"
+    /// `name`, which the key at `path`, written dotted, names, is a part of macOS without an app
+    /// file, so it can't be where an app file is needed, such as the Dock.
+    static func noAppFile(_ path: String, _ name: String) -> MessageText {
+        "\(path): \(name) is a part of macOS without an app file"
+    }
+
+    /// No app is called `name`, which the key at `path`, written dotted, names. `nearest` is the
+    /// name it may be a typo of.
+    static func noApp(_ path: String, _ name: String, nearest: String?) -> MessageText {
+        let named: MessageText = "\(path): no app is called \(name)"
+        guard let nearest else { return named }
+        return "\(named), did you mean \(nearest)?"
     }
 
     /// The key at `path`, written dotted, is `name`, which isn't one of `Key`'s names.
@@ -99,11 +108,6 @@ extension MessageText {
     /// The shortcut at `path`, written dotted, binds `name`, which no module offers.
     static func unknownAction(_ path: String, _ name: String) -> MessageText {
         "\(path): no module offers \(KeyAction.written(name))"
-    }
-
-    /// The shortcut at `path`, written dotted, binds `name`, a module's action written without `malum.`.
-    static func bareAction(_ path: String, _ name: String) -> MessageText {
-        "\(path): write \"\(KeyAction.written(name))\", since \"\(name)\" stops working in the next release"
     }
 
     /// The shortcut at `path`, written dotted, is `hotkey`, which `module` claims for itself.
@@ -185,7 +189,14 @@ extension MessageText {
     static var keyName: MessageText { "a key name, such as \"caps_lock\"" }
 
     /// What a shortcut in `keyboard.toml` does.
-    static var keyAction: MessageText { "an app's bundle ID or a \(Project.name) action, such as \"malum.launcher\"" }
+    static var keyAction: MessageText {
+        "an app's name or a \(Project.name) action, such as \"bitwarden\" or \"malum.launcher\""
+    }
+
+    /// What an app's name should be.
+    static var appName: MessageText {
+        "an app's name, its file name in lowercase with _ between words, such as \"bitwarden\""
+    }
 
     /// What a float rule's `title` should be.
     static var titlePattern: MessageText { "a pattern for the window's title, such as \"^Picture-in-Picture$\"" }

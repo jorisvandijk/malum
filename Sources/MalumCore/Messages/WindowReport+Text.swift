@@ -15,6 +15,7 @@ extension WindowReport {
         [
             InspectorLine(label: "app", value: app ?? Self.none),
             InspectorLine(label: "bundle id", value: bundleID ?? Self.none),
+            InspectorLine(label: "name in dots", value: dotsName ?? Self.none),
             InspectorLine(label: "title", value: facts.title ?? Self.none),
             InspectorLine(label: "role", value: role),
             InspectorLine(label: "frame", value: frame.map(Self.words) ?? Self.none),

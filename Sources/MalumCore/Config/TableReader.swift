@@ -44,6 +44,32 @@ struct TableReader {
         add(.error, at: path, .shouldBe(Self.dotted(path), expected))
     }
 
+    /// The bundle ID of the app called `name` in `apps`, the name found at `path`, or nil and a
+    /// warning when no app is called that, such as one that isn't installed yet. A name that isn't
+    /// written as one is an error.
+    mutating func bundleID(of name: String, at path: [String], in apps: AppNames) -> String? {
+        guard AppNames.isName(name) else {
+            expect(path, MessageText.appName)
+            return nil
+        }
+        guard let bundleID = apps.bundleID(of: name) else {
+            add(.warn, at: path, .noApp(Self.dotted(path), name, nearest: apps.nearest(to: name)))
+            return nil
+        }
+        return bundleID
+    }
+
+    /// Where the app called `name` in `apps` is, the name found at `path`, or nil and the problem
+    /// `bundleID(of:at:in:)` gives, also for a part of macOS without an app file.
+    mutating func path(of name: String, at path: [String], in apps: AppNames) -> String? {
+        guard bundleID(of: name, at: path, in: apps) != nil else { return nil }
+        guard let found = apps.app(name)?.path else {
+            add(.warn, at: path, .noAppFile(Self.dotted(path), name))
+            return nil
+        }
+        return found
+    }
+
     /// The table in `value`, found at `path`, or nil and an error when it isn't one.
     mutating func table(_ value: ConfigValue, at path: [String]) -> ConfigTable? {
         guard case .table(let fields) = value else {

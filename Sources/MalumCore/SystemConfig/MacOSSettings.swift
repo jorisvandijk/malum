@@ -87,7 +87,8 @@ struct MacOSSettings {
         }
         let reading: (wanted: Wanted?, problems: [ConfigProblem])
         do {
-            reading = Self.read(try files.read(file), home: paths.home)
+            reading = Self.read(
+                try files.read(file), home: paths.home, apps: .installed(files: files, paths: paths))
         } catch {
             report(.failed(.setMacOSSettings, error))
             return false
@@ -119,8 +120,11 @@ struct MacOSSettings {
     }
 
     /// Reads `text`, the contents of `macos.toml`, with a path in the home folder filled in with
-    /// `home`: what it sets, or nil when an error stops it, and every problem found.
-    static func read(_ text: String, home: String) -> (wanted: Wanted?, problems: [ConfigProblem]) {
+    /// `home` and an app's name with what `apps` knows of it: what it sets, or nil when an error stops
+    /// it, and every problem found.
+    static func read(
+        _ text: String, home: String, apps: AppNames = AppNames()
+    ) -> (wanted: Wanted?, problems: [ConfigProblem]) {
         var reader: TableReader
         do {
             reader = try TableReader(text, file: Paths.macOSTOMLName)
@@ -131,7 +135,7 @@ struct MacOSSettings {
         reader.unknownKeys(reader.document, at: [], known: catalog.topTables)
         // The ones Malum always sets come first, so a key that asks for another value is the one
         // that's wrong, and they're left out of what the file sets: `run` adds them.
-        let reading = catalog.read(&reader, home: home)
+        let reading = catalog.read(&reader, home: home, apps: apps)
         let own = catalog.tables(reading.files, &reader)
         var wanted = Wanted()
         wanted.preferences = Array(

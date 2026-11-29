@@ -40,7 +40,7 @@ public final class ConfigReloader {
         last = source
         switch source {
         case .text(let path, let text, let modules):
-            return config.load(text, from: path, moduleFiles: modules)
+            return config.load(text, from: path, moduleFiles: modules, apps: .installed(files: files, paths: paths))
         case .noDots:
             return failed(.noDotsYet)
         case .missing(let path):

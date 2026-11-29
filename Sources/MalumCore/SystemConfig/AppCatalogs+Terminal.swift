@@ -251,7 +251,7 @@ extension AppCatalogs {
                 name: "browser", about: "The app newsboat opens links in.",
                 settings: [
                     CatalogSetting(
-                        "app", "The app's bundle ID.",
+                        "app", "The app, by name.",
                         .app(before: newsboatBrowser.before, after: newsboatBrowser.after), [newsboat("browser")])
                 ]),
             CatalogTable(

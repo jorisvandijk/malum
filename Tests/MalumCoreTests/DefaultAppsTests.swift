@@ -24,7 +24,7 @@ struct DefaultAppsTests {
     }
 
     @Test func readsBrowserAndVideo() {
-        let (wanted, problems) = read("[default_apps]\nbrowser = \"\(browser)\"\nvideo = \"io.mpv\"\n")
+        let (wanted, problems) = read("[default_apps]\nbrowser = \"librewolf\"\nvideo = \"mpv\"\n")
         #expect(problems.isEmpty)
         #expect(wanted == ["browser": browser, "video": "io.mpv"])
     }

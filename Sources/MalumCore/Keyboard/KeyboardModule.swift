@@ -74,7 +74,7 @@ final class KeyboardModule: Module {
     func apply(_ settings: ModuleSettings) {
         let text = settings.file ?? ""
         // The config only hands over text that reads without errors, so this never falls back.
-        config = KeyboardConfig.read(text).config ?? KeyboardConfig()
+        config = KeyboardConfig.read(text, apps: settings.apps).config ?? KeyboardConfig()
         lines = TOMLLines(text)
         register()
     }

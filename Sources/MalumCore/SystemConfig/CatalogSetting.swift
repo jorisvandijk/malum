@@ -2,6 +2,15 @@
 /// takes, what it writes, and what the docs say about it. Each one is a name a person can read for
 /// settings only the app's own files or `defaults read` show.
 struct CatalogSetting: Sendable {
+    /// What a setting's value is filled in with from this Mac: the home folder, for a path, and
+    /// the installed apps, for an app's name.
+    struct Fill {
+        /// The home folder.
+        let home: String
+        /// The installed apps.
+        let apps: AppNames
+    }
+
     /// What a setting does with one of its targets for the value it's given.
     enum Write: Equatable, Sendable {
         /// Sets the target to this value.
@@ -47,6 +56,18 @@ struct CatalogSetting: Sendable {
     /// it takes. A path in the home folder is filled in with `home`.
     func writes(for given: ConfigValue, home: String) -> [Write]? {
         value.writes(for: given, targets: targets.count, home: home)
+    }
+
+    /// What the setting writes for `given`, found at `path`, one write per target, or nil and the
+    /// problem in `reader` when it isn't a value the setting takes or names an app `fill` doesn't
+    /// know. A path in the home folder and an app's name are filled in from `fill`.
+    func writes(for given: ConfigValue, at path: [String], _ reader: inout TableReader, _ fill: Fill) -> [Write]? {
+        guard let named = value.namingApps(given, at: path, &reader, apps: fill.apps) else { return nil }
+        guard let writes = writes(for: named, home: fill.home) else {
+            reader.expect(path, value)
+            return nil
+        }
+        return writes
     }
 }
 

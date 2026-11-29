@@ -298,7 +298,7 @@ down = "j"
 next_feed = "shift+j"
 
 [browser]
-app = "net.librewolf.librewolf"
+app = "librewolf"
 
 [reload]
 auto_reload = true
@@ -565,15 +565,15 @@ Malum removes each one it finds on every run, so an app that the App Store or a 
 
 ### Default apps
 
-`[default_apps]` in `macos.toml` picks the apps that open links and files, by bundle ID. `browser` opens web links (`http`, `https`) and web pages (`public.html`, `public.xhtml`). `video` opens video files (`public.mpeg-4`, `com.apple.quicktime-movie`, `public.avi`, `org.matroska.mkv`, `public.3gpp`, `public.mpeg`, `com.microsoft.windows-media-wmv`).
+`[default_apps]` in `macos.toml` picks the apps that open links and files, by their [names](app-names.md). `browser` opens web links (`http`, `https`) and web pages (`public.html`, `public.xhtml`). `video` opens video files (`public.mpeg-4`, `com.apple.quicktime-movie`, `public.avi`, `org.matroska.mkv`, `public.3gpp`, `public.mpeg`, `com.microsoft.windows-media-wmv`).
 
 ```toml
 [default_apps]
-browser = "net.librewolf.librewolf"
-video = "io.mpv"
+browser = "librewolf"
+video = "mpv"
 ```
 
-`osascript -e 'id of app "LibreWolf"'` gives an app's bundle ID. The app has to be installed, so put it in `packages.toml` too. A default app changed by hand is set back on the next run. A file type that no app on this Mac knows yet is skipped until one does. Taking a key out leaves the default app as it is. Setting them needs no password, but macOS asks you to confirm each change in a dialog of its own: one for the browser, which also covers `https` and `public.html`, and one for each video file type that changes. When you keep the old app, Malum stops asking for that key in this run, and the run ends with an error.
+The app has to be installed, so put it in `packages.toml` too. A default app changed by hand is set back on the next run. A file type that no app on this Mac knows yet is skipped until one does. Taking a key out leaves the default app as it is. Setting them needs no password, but macOS asks you to confirm each change in a dialog of its own: one for the browser, which also covers `https` and `public.html`, and one for each video file type that changes. When you keep the old app, Malum stops asking for that key in this run, and the run ends with an error.
 
 ```
 [info] macOS asks you to confirm net.librewolf.librewolf for http links, in a dialog of its own
@@ -633,11 +633,11 @@ It changes nothing when the Mac already asks after that delay. Changing it takes
 
 ### Startup apps
 
-`apps` in `[startup]` lists apps, by bundle ID, that the menu bar app opens each time it starts, for apps that don't start at login by themselves. An app that already runs is left alone. Malum itself isn't a login item: its login agent starts it.
+`apps` in `[startup]` lists apps, by their [names](app-names.md), that the menu bar app opens each time it starts, for apps that don't start at login by themselves. An app that already runs is left alone. Malum itself isn't a login item: its login agent starts it.
 
 ```toml
 [startup]
-apps = ["com.if.Amphetamine", "com.sindresorhus.Command-X", "com.doomlaser.cursorcerer"]
+apps = ["amphetamine", "command_x", "cursorcerer"]
 ```
 
 `malum run` only checks the list; the app opens them, and the log says `[info] opened com.if.Amphetamine at start` for each.
