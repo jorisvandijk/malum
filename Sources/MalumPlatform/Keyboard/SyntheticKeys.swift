@@ -1,8 +1,8 @@
 import CoreGraphics
 import MalumCore
 
-/// The key events Malum posts itself: left cmd held down and the tab that opens the app switcher
-/// with it, and cmd+V for the clipboard history.
+/// The key events Malum posts itself: the app switcher's keys as `SwitcherSequence` orders them,
+/// and cmd+V for the clipboard history.
 ///
 /// Each one carries `marker`, so the tap lets its own events through untouched.
 enum SyntheticKeys {
@@ -14,17 +14,20 @@ enum SyntheticKeys {
         event.getIntegerValueField(.eventSourceUserData) == marker
     }
 
-    /// Holds left cmd down, then presses and lets go of tab with `modifiers`, in that order so the
-    /// app switcher sees them that way. The tab is let go straight away, as a held tab makes the
-    /// switcher race through the apps.
-    static func openSwitcher(_ modifiers: Set<Modifier>) {
-        holdCommand(true)
-        for down in [true, false] {
-            guard let tab = CGEvent(keyboardEventSource: nil, virtualKey: Key.tab.keyCode, keyDown: down) else {
-                continue
+    /// Posts `keys` for the app switcher, in their order. They come from a source with the
+    /// keyboard's own state, so macOS counts the cmd as held down, as it does a cmd pressed by hand.
+    static func send(_ keys: [SwitcherKey]) {
+        guard !keys.isEmpty else { return }
+        let source = CGEventSource(stateID: .hidSystemState)
+        for key in keys {
+            switch key {
+            case .commandDown:
+                holdCommand(true, from: source)
+            case .tab(let modifiers):
+                pressTab(modifiers, from: source)
+            case .commandUp:
+                holdCommand(false, from: source)
             }
-            tab.flags = Modifier.flags(tab.flags, holding: modifiers)
-            post(tab)
         }
     }
 
@@ -40,14 +43,21 @@ enum SyntheticKeys {
         }
     }
 
-    /// Lets go of the cmd `openSwitcher` held, which picks the app.
-    static func closeSwitcher() {
-        holdCommand(false)
+    /// Presses and lets go of tab with `modifiers`. The tab is let go straight away, as a held tab
+    /// makes the switcher race through the apps.
+    private static func pressTab(_ modifiers: Set<Modifier>, from source: CGEventSource?) {
+        for down in [true, false] {
+            guard let tab = CGEvent(keyboardEventSource: source, virtualKey: Key.tab.keyCode, keyDown: down) else {
+                continue
+            }
+            tab.flags = Modifier.flags(tab.flags, holding: modifiers)
+            post(tab)
+        }
     }
 
     /// Presses left cmd when `down`, or lets it go, as a modifier change.
-    private static func holdCommand(_ down: Bool) {
-        guard let command = CGEvent(keyboardEventSource: nil, virtualKey: Key.leftCommand.keyCode, keyDown: down)
+    private static func holdCommand(_ down: Bool, from source: CGEventSource?) {
+        guard let command = CGEvent(keyboardEventSource: source, virtualKey: Key.leftCommand.keyCode, keyDown: down)
         else { return }
         command.type = .flagsChanged
         command.flags = Modifier.flags(command.flags, holding: down ? [.cmd] : [])

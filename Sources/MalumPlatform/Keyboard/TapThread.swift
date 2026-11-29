@@ -7,7 +7,7 @@ import MalumCore
 /// The callback runs on the tap's own thread with its own run loop, so a busy main actor never slows
 /// typing. It hands each event to the session and carries out its decision. It does no
 /// Accessibility work or I/O and never logs.
-final class TapThread: @unchecked Sendable {  // SAFETY: port, runLoop and stopped are only used under lock.
+final class TapThread: @unchecked Sendable {  // SAFETY: every var is only used under lock.
     /// The events the tap catches. Only the main button's clicks and drags, never plain pointer
     /// moves, so an idle pointer costs nothing.
     private static let events: [CGEventType] = [
@@ -26,6 +26,10 @@ final class TapThread: @unchecked Sendable {  // SAFETY: port, runLoop and stopp
     private var runLoop: CFRunLoop?
     /// Whether `stop` was called, so a thread that starts late doesn't run.
     private var stopped = false
+    /// The app switcher's keys, in the order they go out.
+    private var switcher = SwitcherSequence()
+    /// Sends the app switcher's waiting tab once it's due, on the tap's run loop.
+    private var tabTimer: CFRunLoopTimer?
 
     /// A tap that hands its events to `session`.
     init(session: TapSession) {
@@ -129,10 +133,10 @@ final class TapThread: @unchecked Sendable {  // SAFETY: port, runLoop and stopp
         case .swallow, .run, .drag:
             return nil
         case .openSwitcher(let modifiers):
-            SyntheticKeys.openSwitcher(modifiers)
+            openSwitcher(modifiers)
             return nil
         case .closeSwitcher:
-            SyntheticKeys.closeSwitcher()
+            closeSwitcher()
             return nil
         }
     }
@@ -140,7 +144,57 @@ final class TapThread: @unchecked Sendable {  // SAFETY: port, runLoop and stopp
     /// Closes the app switcher when `decision`, from letting go of everything, says it's still open.
     private func letGo(_ decision: TapDecision) {
         guard decision == .closeSwitcher else { return }
-        SyntheticKeys.closeSwitcher()
+        closeSwitcher()
+    }
+
+    /// Holds cmd down now and sends the tab that opens the app switcher once it's due.
+    private func openSwitcher(_ modifiers: Set<Modifier>) {
+        let keys = lock.withLock {
+            let keys = switcher.open(modifiers)
+            scheduleTab()
+            return keys
+        }
+        SyntheticKeys.send(keys)
+    }
+
+    /// Sends the waiting tab, now that it's due.
+    private func sendDueTab() {
+        let keys = lock.withLock {
+            tabTimer = nil
+            return switcher.tabDue()
+        }
+        SyntheticKeys.send(keys)
+    }
+
+    /// Lets go of cmd, which picks the app, after sending a tab that's still waiting. The keys go
+    /// out after the lock, so posting never waits on it; only `stop` on another thread could race
+    /// a due tab, and then the switcher is closing anyway.
+    private func closeSwitcher() {
+        let keys = lock.withLock {
+            cancelTab()
+            return switcher.close()
+        }
+        SyntheticKeys.send(keys)
+    }
+
+    /// Sends the waiting tab on the tap's run loop after `SwitcherSequence.tabDelaySeconds`. Only
+    /// called under the lock. With no run loop, the tab goes out when the switcher closes.
+    private func scheduleTab() {
+        cancelTab()
+        guard let runLoop else { return }
+        let due = CFAbsoluteTimeGetCurrent() + SwitcherSequence.tabDelaySeconds
+        let timer = CFRunLoopTimerCreateWithHandler(nil, due, 0, 0, 0) { [weak self] _ in self?.sendDueTab() }
+        guard let timer else { return }
+        CFRunLoopAddTimer(runLoop, timer, .commonModes)
+        tabTimer = timer
+    }
+
+    /// Stops the timer of the waiting tab. Only called under the lock.
+    private func cancelTab() {
+        if let tabTimer {
+            CFRunLoopTimerInvalidate(tabTimer)
+        }
+        tabTimer = nil
     }
 
     /// The pointer in `event` at `phase` of a drag. A pointer event's location starts at the top left
