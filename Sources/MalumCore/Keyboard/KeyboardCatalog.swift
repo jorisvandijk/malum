@@ -35,8 +35,8 @@ enum KeyboardCatalog {
                 data: CatalogData(
                     keys: "a shortcut: modifiers `ctrl`, `option`, `cmd`, `shift` or `hyper` for all four, then a "
                         + "key name, joined by `+`, such as \"hyper+b\" or \"ctrl+cmd+h\"",
-                    values: "what it does: an app's bundle ID, which the window manager runs or raises, or an "
-                        + "action a module offers, such as \"launcher\"",
+                    values: "what it does: an app's bundle ID, which the window manager runs or raises, or a "
+                        + "\(Project.name) action, such as \"malum.launcher\"",
                     into: [shortcutsTable])),
         ])
 }

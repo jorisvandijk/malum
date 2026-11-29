@@ -11,11 +11,11 @@ The switch lives in `malum.toml`. The launcher has no other settings:
 enabled = true
 ```
 
-It needs no permission. Its action is `launcher`, which you bind to a key in `keyboard.toml`:
+It needs no permission. Its action is `malum.launcher`, which you bind to a key in `keyboard.toml`:
 
 ```toml
 [shortcuts]
-"hyper+space" = "launcher"
+"hyper+space" = "malum.launcher"
 ```
 
 The [keyboard page](keyboard.md) explains the shortcuts.

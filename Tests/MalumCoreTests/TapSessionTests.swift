@@ -16,7 +16,7 @@ struct TapSessionTests {
         key = "caps_lock"
 
         [shortcuts]
-        "hyper+space" = "launcher"
+        "hyper+space" = "malum.launcher"
         """
 
     /// What hyper+space runs.

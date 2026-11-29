@@ -16,11 +16,11 @@ colors = ["#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#007aff", "#ffffff", "#00
 - `folder`: where screenshots are saved. `~` is your home folder. Malum creates it when it's missing.
 - `colors`: the quick colors in the toolbar, 1 to 7 as `"#rrggbb"`. The first is the color you start with. Left out, they're red, orange, yellow, green, blue, white and black.
 
-The module needs Screen Recording. Its action is `screenshot`, which you bind to a key in `keyboard.toml`:
+The module needs Screen Recording. Its action is `malum.screenshot`, which you bind to a key in `keyboard.toml`:
 
 ```toml
 [shortcuts]
-"hyper+s" = "screenshot"
+"hyper+s" = "malum.screenshot"
 ```
 
 `malum screenshot` in a terminal does the same while the app runs.
