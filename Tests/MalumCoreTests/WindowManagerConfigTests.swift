@@ -12,7 +12,7 @@ struct WindowManagerConfigTests {
     /// The settings `text`, as `window_manager.toml`, give, read the way the module does.
     private func load(_ text: String) -> (config: WindowManagerConfig?, problems: [ConfigProblem]) {
         var config = Config(schemas: [module: WindowManagerConfig.schema])
-        let report = config.load("", from: path, moduleFiles: [module: .text(path: file, text)])
+        let report = config.load("", from: path, moduleFiles: [module: .text(path: file, text)], apps: .sample)
         let table = config.moduleSettings[module]?.table
         return (table.map { WindowManagerConfig.read($0) { _, _ in } }, report.problems)
     }
@@ -33,10 +33,10 @@ struct WindowManagerConfigTests {
             split_step_percent = 10
 
             [floating_windows.settings]
-            app = "com.apple.systempreferences"
+            app = "system_settings"
 
             [floating_windows.picture_in_picture]
-            app = "org.mozilla.librewolf"
+            app = "librewolf"
             title = "^Picture-in-Picture$"
             """
         let (config, problems) = load(text)
@@ -46,7 +46,7 @@ struct WindowManagerConfigTests {
                 == WindowManagerConfig(
                     frame: .full, blocksHideMinimize: false,
                     floats: [
-                        FloatRule(app: "org.mozilla.librewolf", title: "^Picture-in-Picture$"),
+                        FloatRule(app: "net.librewolf.librewolf", title: "^Picture-in-Picture$"),
                         FloatRule(app: "com.apple.systempreferences", title: nil),
                     ], splitStep: 10))
     }
@@ -75,11 +75,14 @@ struct WindowManagerConfigTests {
             [floating_windows.finder]
             app = "com.apple.finder"
 
+            [floating_windows.zed]
+            app = "zed"
+
             [floating_windows.empty]
             app = ""
 
             [floating_windows.librewolf]
-            app = "org.mozilla.librewolf"
+            app = "librewolf"
             title = "(unclosed"
             size = 3
 
@@ -91,14 +94,18 @@ struct WindowManagerConfigTests {
         #expect(
             problems == [
                 ConfigProblem(
-                    .error, file: fileName, line: 5,
+                    .error, file: fileName, line: 2,
+                    .shouldBe("floating_windows.finder.app", CatalogValue.app(before: "", after: ""))),
+                ConfigProblem(.warn, file: fileName, line: 5, .noApp("floating_windows.zed.app", "zed", nearest: nil)),
+                ConfigProblem(
+                    .error, file: fileName, line: 8,
                     .shouldBe("floating_windows.empty.app", CatalogValue.app(before: "", after: ""))),
                 ConfigProblem(
-                    .error, file: fileName, line: 9,
+                    .error, file: fileName, line: 12,
                     .shouldBe("floating_windows.librewolf.title", MessageText.titlePattern)),
                 ConfigProblem(
-                    .warn, file: fileName, line: 10, .unknownKey("floating_windows.librewolf.size", isTable: false)),
-                ConfigProblem(.error, file: fileName, line: 12, .needs("floating_windows.nothing", "app")),
+                    .warn, file: fileName, line: 13, .unknownKey("floating_windows.librewolf.size", isTable: false)),
+                ConfigProblem(.error, file: fileName, line: 15, .needs("floating_windows.nothing", "app")),
             ])
     }
 

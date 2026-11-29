@@ -124,7 +124,7 @@ public struct AppConfigFiles {
             report(.failed(.writeAppFiles(of: app.name), error))
             return nil
         }
-        let settings = app.read(&reader, home: paths.home)
+        let settings = app.read(&reader, home: paths.home, apps: .installed(files: files, paths: paths))
         reader.problems.map(\.message).forEach(report)
         guard !reader.hasErrors else {
             report(fixFirst)

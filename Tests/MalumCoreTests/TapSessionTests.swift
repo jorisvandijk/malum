@@ -24,7 +24,7 @@ struct TapSessionTests {
 
     /// A session for `text`, with a launcher module.
     private func session() throws -> TapSession {
-        let config = try #require(KeyboardConfig.read(Self.text).config)
+        let config = try #require(KeyboardConfig.read(Self.text, apps: .sample).config)
         let offers = [
             "launcher": HotkeyOffer(actions: ["launcher"]), "window_manager": HotkeyOffer(takesDrags: true),
         ]

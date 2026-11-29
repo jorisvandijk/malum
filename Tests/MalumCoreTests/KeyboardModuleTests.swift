@@ -35,12 +35,12 @@ struct KeyboardModuleTests {
 
     /// Settings with `text` as the checked `keyboard.toml`, or no file when it's nil.
     func settings(_ text: String?) -> ModuleSettings {
-        ModuleSettings(file: text)
+        ModuleSettings(file: text, apps: .sample)
     }
 
     /// The mapping `text` asks for.
     private func mapping(_ text: String) throws -> KeyMapping {
-        KeyMapping(try #require(KeyboardConfig.read(text).config))
+        KeyMapping(try #require(KeyboardConfig.read(text, apps: .sample).config))
     }
 
     @Test func startCatchesKeysAndSetsTheHyperKey() async throws {
@@ -64,7 +64,7 @@ struct KeyboardModuleTests {
 
     @Test func appKeysWarnThatNothingOpensApps() async throws {
         let keyboard = module()
-        keyboard.apply(settings("[shortcuts]\n\"hyper+f\" = \"com.apple.finder\"\n"))
+        keyboard.apply(settings("[shortcuts]\n\"hyper+f\" = \"finder\"\n"))
         try await keyboard.start()
         let problem = ConfigProblem(.warn, file: Paths.moduleTOMLName(KeyboardConfig.module), line: 2, .noAppOpener)
         #expect(keyboard.status == .degraded(reason: problem.message.text.description))

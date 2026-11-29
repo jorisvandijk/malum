@@ -20,8 +20,9 @@ struct KeyboardConfig: Equatable, Sendable {
         self.bindings = bindings
     }
 
-    /// Reads `text`, the contents of `keyboard.toml`, through `KeyboardCatalog`.
-    static func read(_ text: String) -> Reading {
+    /// Reads `text`, the contents of `keyboard.toml`, through `KeyboardCatalog`, with each app's name
+    /// looked up in `apps`. A shortcut to an app that isn't there is left out, with a warning.
+    static func read(_ text: String, apps: AppNames) -> Reading {
         var reader: TableReader
         do {
             reader = try TableReader(text, file: Paths.moduleTOMLName(module))
@@ -38,7 +39,7 @@ struct KeyboardConfig: Equatable, Sendable {
             hyperKey = Key.named(name)
         }
         let remaps = Self.remaps(own, hyperKey: hyperKey, reader: &reader)
-        let bindings = Self.bindings(own, reader: &reader)
+        let bindings = Self.bindings(own, apps: apps, reader: &reader)
         let problems = reader.problemsByLine
         guard !reader.hasErrors else { return (nil, problems) }
         return (Self(hyperKey: hyperKey, remaps: remaps, bindings: bindings), problems)
@@ -66,7 +67,7 @@ struct KeyboardConfig: Equatable, Sendable {
     /// The shortcuts in `[shortcuts]` of `own`, the tables the catalog read, each written as
     /// `"modifiers+key" = "action"`. A shortcut written twice, in any order of its modifiers, is an
     /// error.
-    private static func bindings(_ own: ConfigTable, reader: inout TableReader) -> [KeyBinding] {
+    private static func bindings(_ own: ConfigTable, apps: AppNames, reader: inout TableReader) -> [KeyBinding] {
         let table = reader.table(own, KeyboardCatalog.shortcutsTable, at: [])
         var first: [Hotkey: [String]] = [:]
         return table.sorted { $0.key < $1.key }.compactMap { written, value in
@@ -80,7 +81,7 @@ struct KeyboardConfig: Equatable, Sendable {
                 return nil
             }
             first[hotkey] = path
-            guard let action = Self.action(value, at: path, reader: &reader) else { return nil }
+            guard let action = Self.action(value, at: path, apps: apps, reader: &reader) else { return nil }
             return KeyBinding(hotkey: hotkey, action: action, written: written)
         }
     }
@@ -94,20 +95,17 @@ struct KeyboardConfig: Equatable, Sendable {
         return key
     }
 
-    /// The action `value`, found at `path`, or nil and an error when it isn't a bundle ID or a
-    /// module's action. A module's action written without `malum.` is warned about.
-    private static func action(_ value: ConfigValue, at path: [String], reader: inout TableReader) -> KeyAction? {
+    /// The action `value`, found at `path`, with an app's name turned into its bundle ID from
+    /// `apps`, or nil and the problem when it isn't an app's name or a module's action, or no app
+    /// has that name.
+    private static func action(
+        _ value: ConfigValue, at path: [String], apps: AppNames, reader: inout TableReader
+    ) -> KeyAction? {
         guard case .string(let text) = value, let action = KeyAction(text) else {
             reader.expect(path, MessageText.keyAction)
             return nil
         }
-        if KeyAction.isBare(text) {
-            reader.add(.warn, at: path, .bareAction(TableReader.dotted(path), text))
-        }
-        if case .app(let bundleID) = action, !AppBundle.isBundleID(bundleID) {
-            reader.add(.error, at: path, .notBundleID(TableReader.dotted(path)))
-            return nil
-        }
-        return action
+        guard case .app(let name) = action else { return action }
+        return reader.bundleID(of: name, at: path, in: apps).map(KeyAction.app)
     }
 }

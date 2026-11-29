@@ -9,6 +9,8 @@ public struct Config: Sendable {
     public private(set) var moduleSettings: [String: ModuleSettings] = [:]
     /// The modules whose last good table switches them on.
     public private(set) var enabled: Set<String> = []
+    /// The apps installed at the last load, which the names in the settings were looked up in.
+    private var apps = AppNames()
 
     /// Creates a config with no settings yet, for the modules with these schemas.
     public init(schemas: [String: ConfigSchema]) {
@@ -21,9 +23,10 @@ public struct Config: Sendable {
     public var settings: [String: ConfigTable] { moduleSettings.mapValues(\.table) }
 
     /// Checks `text`, read from `path`, and each module's own file in `moduleFiles`, by the module's id,
-    /// and takes the settings of every module whose settings are fine.
+    /// and takes the settings of every module whose settings are fine. An app's name is looked up
+    /// in `apps`, the apps installed now.
     public mutating func load(
-        _ text: String, from path: String, moduleFiles: [String: ModuleFile] = [:]
+        _ text: String, from path: String, moduleFiles: [String: ModuleFile] = [:], apps: AppNames = AppNames()
     ) -> ConfigReport {
         var reader: TableReader
         do {
@@ -31,6 +34,7 @@ public struct Config: Sendable {
         } catch {
             return ConfigReport(loaded: nil, changed: [], kept: modules, problems: [error])
         }
+        self.apps = apps
         let document = reader.document
         for key in document.keys.sorted() where schemas[key] == nil {
             let text: MessageText =
@@ -62,7 +66,7 @@ public struct Config: Sendable {
         problems: inout [ConfigProblem]
     ) -> ModuleSettings? {
         guard let table = checkedTable(of: module, schema: schema, in: &reader) else { return nil }
-        guard let file else { return ModuleSettings(table: table) }
+        guard let file else { return ModuleSettings(table: table, apps: apps) }
         guard table.keys.allSatisfy({ $0 == ConfigSchema.switchKey }) else {
             reader.add(.error, at: [module], .settingsInTwoPlaces(module))
             return nil
@@ -71,7 +75,7 @@ public struct Config: Sendable {
             return nil
         }
         return ModuleSettings(
-            table: table.merging(settings.table) { switchValue, _ in switchValue }, file: settings.file)
+            table: table.merging(settings.table) { switchValue, _ in switchValue }, file: settings.file, apps: apps)
     }
 
     /// The table of `module` in `malum.toml`, which `reader` reads, checked against `schema`. Empty
@@ -107,15 +111,16 @@ public struct Config: Sendable {
         var checked: [ConfigProblem] = []
         var table = reader.document
         if let check = schema.fileCheck {
-            (table, checked) = check.read(text, document: table)
+            (table, checked) = check.read(text, document: table, apps: apps)
             Self.checkSwitch(in: reader.document, at: [], of: module, in: &reader)
         } else {
             let parts = Self.parts(of: table, schema: schema, in: &reader)
             table = Self.check(parts, of: module, schema: schema, in: &reader)
         }
         problems += reader.problems + checked
-        guard reader.problems.isEmpty, checked.isEmpty else { return nil }
-        return ModuleSettings(table: table, file: text)
+        // A warning in the check, such as an app that isn't installed yet, leaves the rest working.
+        guard reader.problems.isEmpty, !checked.contains(where: { $0.level == .error }) else { return nil }
+        return ModuleSettings(table: table, file: text, apps: apps)
     }
 
     /// A module's own file, `document`, split by where its settings sit, by path: the tables at the
@@ -170,7 +175,7 @@ public struct Config: Sendable {
     private mutating func take(_ read: ModuleSettings, for module: String, changed: inout Set<String>) {
         var table = read.table
         let switchedOn = table.removeValue(forKey: ConfigSchema.switchKey) == .boolean(true)
-        let settings = ModuleSettings(table: table, file: read.file)
+        let settings = ModuleSettings(table: table, file: read.file, apps: read.apps)
         if moduleSettings[module] != settings { changed.insert(module) }
         moduleSettings[module] = settings
         if switchedOn { enabled.insert(module) } else { enabled.remove(module) }

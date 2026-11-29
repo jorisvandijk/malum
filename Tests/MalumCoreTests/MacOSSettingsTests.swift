@@ -131,7 +131,8 @@ struct MacOSSettingsTests {
             <string>com.apple.Safari</string></dict><key>tile-type</key><string>file-tile</string></dict></array>
             """
         let runner = FakeRunner { _ in Self.export(apps) }
-        let files = FakeFileSystem(texts: [file: "[dock]\npinned_apps = [\"/Applications/Safari.app\"]\n"])
+        let safari = AppNames.bundle("Safari", "com.apple.Safari")
+        let files = FakeFileSystem(texts: [file: "[dock]\npinned_apps = [\"safari\"]\n", safari.path: safari.text])
         let (succeeded, messages) = await run(files, runner: runner)
         #expect(succeeded)
         #expect(runner.commands == [Defaults.export("com.apple.WindowManager"), Defaults.export("com.apple.dock")])
@@ -203,8 +204,8 @@ struct MacOSSettingsTests {
 }
 
 extension MacOSSettings {
-    /// Reads `text` as `macos.toml`, with the tests' home folder.
+    /// Reads `text` as `macos.toml`, with the tests' home folder and apps.
     static func read(_ text: String) -> (wanted: Wanted?, problems: [ConfigProblem]) {
-        read(text, home: "/Users/test")
+        read(text, home: "/Users/test", apps: .sample)
     }
 }

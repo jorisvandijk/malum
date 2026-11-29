@@ -20,10 +20,10 @@ struct KeyboardConfigTests {
             fn = "left_control"
 
             [shortcuts]
-            "hyper+f" = "com.apple.finder"
+            "hyper+f" = "finder"
             "hyper+space" = "malum.launcher"
-            "shift+ctrl+return" = "net.kovidgoyal.kitty"
-            """)
+            "shift+ctrl+return" = "kitty"
+            """, apps: .sample)
         let hyper = Set(Modifier.allCases)
         let expected = KeyboardConfig(
             hyperKey: try key("caps_lock"),
@@ -43,20 +43,20 @@ struct KeyboardConfigTests {
     }
 
     @Test func emptyFileHasNoHyperKeyAndNoShortcuts() {
-        let reading = KeyboardConfig.read("")
+        let reading = KeyboardConfig.read("", apps: .sample)
         #expect(reading.config == KeyboardConfig())
         #expect(reading.problems.isEmpty)
     }
 
     @Test func syntaxErrorStopsTheRead() {
-        let reading = KeyboardConfig.read("[hyper\n")
+        let reading = KeyboardConfig.read("[hyper\n", apps: .sample)
         #expect(reading.config == nil)
         #expect(reading.problems.first?.file == "keyboard.toml")
         #expect(reading.problems.first?.line == 1)
     }
 
     @Test func hyperKeyThatCantBeOneIsAnError() {
-        let reading = KeyboardConfig.read("[hyper]\nkey = \"a\"\n")
+        let reading = KeyboardConfig.read("[hyper]\nkey = \"a\"\n", apps: .sample)
         #expect(reading.config == nil)
         #expect(
             reading.problems.map(\.message) == [
@@ -71,8 +71,8 @@ struct KeyboardConfigTests {
 
     @Test func shortcutThatIsntOneIsAnError() {
         let reading = KeyboardConfig.read(
-            "[shortcuts]\n\"ctrl+\" = \"malum.launcher\"\n\"super+a\" = \"malum.launcher\"\n\"ctrl+ctrl+a\" = \"malum.launcher\"\n"
-        )
+            "[shortcuts]\n\"ctrl+\" = \"malum.launcher\"\n\"super+a\" = \"malum.launcher\"\n\"ctrl+ctrl+a\" = \"malum.launcher\"\n",
+            apps: .sample)
         #expect(reading.config == nil)
         let shortcut = "a shortcut is modifiers and a key name joined by +, such as \"hyper+b\" or \"ctrl+cmd+h\""
         #expect(
@@ -85,7 +85,7 @@ struct KeyboardConfigTests {
 
     @Test func shortcutWrittenTwiceIsAnError() {
         let reading = KeyboardConfig.read(
-            "[shortcuts]\n\"ctrl+cmd+h\" = \"malum.clipboard\"\n\"cmd+ctrl+h\" = \"malum.launcher\"\n")
+            "[shortcuts]\n\"ctrl+cmd+h\" = \"malum.clipboard\"\n\"cmd+ctrl+h\" = \"malum.launcher\"\n", apps: .sample)
         #expect(reading.config == nil)
         #expect(
             reading.problems.map(\.message) == [
@@ -100,8 +100,8 @@ struct KeyboardConfigTests {
 
     @Test func unknownTablesAndKeysAreOnlyWarnings() {
         let reading = KeyboardConfig.read(
-            "[shortcuts]\n\"hyper+a\" = \"malum.launcher\"\n\n[ctrl]\nb = \"malum.launcher\"\n\n[hyper]\nside = \"left\"\n"
-        )
+            "[shortcuts]\n\"hyper+a\" = \"malum.launcher\"\n\n[ctrl]\nb = \"malum.launcher\"\n\n[hyper]\nside = \"left\"\n",
+            apps: .sample)
         #expect(reading.config?.bindings.count == 1)
         #expect(
             reading.problems.map(\.message) == [
@@ -112,7 +112,8 @@ struct KeyboardConfigTests {
 
     @Test func unknownKeyNamesAreErrorsAtTheirLines() {
         let reading = KeyboardConfig.read(
-            "[remaps]\nenter = \"tab\"\ngrave = \"bksp\"\n\n[shortcuts]\n\"hyper+esc\" = \"malum.launcher\"\n")
+            "[remaps]\nenter = \"tab\"\ngrave = \"bksp\"\n\n[shortcuts]\n\"hyper+esc\" = \"malum.launcher\"\n",
+            apps: .sample)
         #expect(reading.config == nil)
         #expect(
             reading.problems.map(\.message) == [
@@ -128,7 +129,8 @@ struct KeyboardConfigTests {
     }
 
     @Test func remappingTheHyperKeyIsAnError() {
-        let reading = KeyboardConfig.read("[hyper]\nkey = \"caps_lock\"\n\n[remaps]\ncaps_lock = \"escape\"\n")
+        let reading = KeyboardConfig.read(
+            "[hyper]\nkey = \"caps_lock\"\n\n[remaps]\ncaps_lock = \"escape\"\n", apps: .sample)
         #expect(reading.config == nil)
         #expect(
             reading.problems.map(\.message) == [
@@ -140,30 +142,40 @@ struct KeyboardConfigTests {
 
     @Test func actionThatIsntTextOrIsEmptyIsAnError() {
         let reading = KeyboardConfig.read(
-            "[shortcuts]\n\"hyper+a\" = 3\n\"hyper+b\" = \"\"\n\"hyper+c\" = \"com.example app\"\n")
+            "[shortcuts]\n\"hyper+a\" = 3\n\"hyper+b\" = \"\"\n\"hyper+c\" = \"com.apple.finder\"\n", apps: .sample)
         #expect(reading.config == nil)
-        let action = "should be an app's bundle ID or a Malum action, such as \"malum.launcher\""
+        let action = "should be an app's name or a Malum action, such as \"bitwarden\" or \"malum.launcher\""
+        let name = "should be an app's name, its file name in lowercase with _ between words, such as \"bitwarden\""
         #expect(
             reading.problems.map(\.message) == [
                 Message(.error, "keyboard.toml line 2: shortcuts.\"hyper+a\" \(action)"),
                 Message(.error, "keyboard.toml line 3: shortcuts.\"hyper+b\" \(action)"),
-                Message(
-                    .error, "keyboard.toml line 4: shortcuts.\"hyper+c\": a bundle ID can't be empty or hold spaces"),
+                Message(.error, "keyboard.toml line 4: shortcuts.\"hyper+c\" \(name)"),
             ])
     }
 
-    @Test func actionWithoutMalumStillWorksWithAWarning() {
-        let reading = KeyboardConfig.read("[shortcuts]\n\"hyper+space\" = \"launcher\"\n")
-        #expect(reading.config?.bindings.map(\.action) == [.module("launcher")])
-        let warning = "write \"malum.launcher\", since \"launcher\" stops working in the next release"
+    @Test func appByNameOpensItsBundleID() {
+        let reading = KeyboardConfig.read("[shortcuts]\n\"hyper+h\" = \"home_assistant\"\n", apps: .sample)
+        #expect(reading.config?.bindings.map(\.action) == [.app("io.robbie.HomeAssistant")])
+        #expect(reading.problems.isEmpty)
+    }
+
+    @Test func appNoOneHasIsLeftOutWithAWarning() {
+        let reading = KeyboardConfig.read(
+            "[shortcuts]\n\"hyper+b\" = \"bitwardn\"\n\"hyper+f\" = \"finder\"\n\"hyper+z\" = \"zed\"\n", apps: .sample)
+        #expect(reading.config?.bindings.map(\.action) == [.app("com.apple.finder")])
         #expect(
             reading.problems.map(\.message) == [
-                Message(.warn, "keyboard.toml line 2: shortcuts.\"hyper+space\": \(warning)")
+                Message(
+                    .warn,
+                    "keyboard.toml line 2: shortcuts.\"hyper+b\": no app is called bitwardn, did you mean bitwarden?"),
+                Message(.warn, "keyboard.toml line 4: shortcuts.\"hyper+z\": no app is called zed"),
             ])
     }
 
     @Test func oldLayoutIsUnknown() {
-        let reading = KeyboardConfig.read("[settings]\nhyper_key = \"caps_lock\"\n\n[remap]\ngrave = \"tab\"\n")
+        let reading = KeyboardConfig.read(
+            "[settings]\nhyper_key = \"caps_lock\"\n\n[remap]\ngrave = \"tab\"\n", apps: .sample)
         #expect(reading.config == KeyboardConfig())
         #expect(
             reading.problems.map(\.message) == [
@@ -173,7 +185,7 @@ struct KeyboardConfigTests {
     }
 
     @Test func tableThatIsntATableIsAnError() {
-        let reading = KeyboardConfig.read("shortcuts = \"malum.launcher\"\n")
+        let reading = KeyboardConfig.read("shortcuts = \"malum.launcher\"\n", apps: .sample)
         #expect(reading.config == nil)
         #expect(
             reading.problems.map(\.message) == [Message(.error, "keyboard.toml line 1: shortcuts should be a table")])

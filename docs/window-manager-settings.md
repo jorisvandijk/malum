@@ -35,9 +35,9 @@ Windows the window manager leaves alone.
 
 ### `app`
 
-The app, by bundle ID.
+The app, by name.
 
-- Value: an app's bundle ID, such as "net.librewolf.librewolf"
+- Value: an app's name, its file name in lowercase with _ between words, such as "bitwarden"
 
 ### `title`
 

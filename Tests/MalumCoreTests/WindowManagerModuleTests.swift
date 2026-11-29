@@ -297,12 +297,13 @@ extension WindowManagerModuleTests {
         let window = window(of: kitty.pid)
         window.facts.title = nil
         let module = module()
+        module.apply(ModuleSettings(apps: .sample))
         try await module.start()
         access.pointed = PointedWindow(pid: kitty.pid, window: window)
         await inspect(module)
         panel.clickCopy()
         let text = try #require(clipboard.put.first?.0.text)
-        #expect(text.hasPrefix("app: kitty\nbundle id: net.kovidgoyal.kitty\ntitle: none\n"))
+        #expect(text.hasPrefix("app: kitty\nbundle id: net.kovidgoyal.kitty\nname in dots: kitty\ntitle: none\n"))
     }
 
     @Test func toggleFloatFloatsTheFocusedWindowOfTheAppInFront() async throws {

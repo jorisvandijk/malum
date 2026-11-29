@@ -110,11 +110,21 @@ struct ConfigModuleFileTests {
     @Test func moduleThatChecksItsOwnFileGetsItsProblemsAtTheirLines() {
         var config = Config(schemas: ["keyboard": ConfigSchema(about: "Keys.", settings: [:], fileCheck: .keyboard)])
         let file = "/dots/keyboard.toml"
-        let keyboard = "[shortcuts]\n\"hyper+f\" = \"com.apple.finder\"\n\n[remaps]\nenter = \"tab\"\n"
-        let report = config.load("", from: path, moduleFiles: ["keyboard": .text(path: file, keyboard)])
-        #expect(report.problems == KeyboardConfig.read(keyboard).problems)
+        let keyboard = "[shortcuts]\n\"hyper+f\" = \"finder\"\n\n[remaps]\nenter = \"tab\"\n"
+        let report = config.load("", from: path, moduleFiles: ["keyboard": .text(path: file, keyboard)], apps: .sample)
+        #expect(report.problems == KeyboardConfig.read(keyboard, apps: .sample).problems)
         #expect(report.problems.map(\.line) == [5])
         #expect(report.kept == ["keyboard"])
+    }
+
+    @Test func warningInAFileTheModuleChecksKeepsTheRest() {
+        var config = Config(schemas: ["keyboard": ConfigSchema(about: "Keys.", settings: [:], fileCheck: .keyboard)])
+        let keyboard = "[shortcuts]\n\"hyper+f\" = \"finder\"\n\"hyper+z\" = \"zed\"\n"
+        let file = "/dots/keyboard.toml"
+        let report = config.load("", from: path, moduleFiles: ["keyboard": .text(path: file, keyboard)], apps: .sample)
+        #expect(report.problems.map(\.level) == [.warn])
+        #expect(report.kept.isEmpty)
+        #expect(config.moduleSettings["keyboard"]?.apps == .sample)
     }
 
     @Test func switchInAFileTheModuleChecksIsReportedOnce() {
@@ -132,9 +142,9 @@ struct ConfigModuleFileTests {
 
     @Test func moduleThatChecksItsOwnFileTakesItWhole() {
         var config = Config(schemas: ["keyboard": ConfigSchema(about: "Keys.", settings: [:], fileCheck: .keyboard)])
-        let keyboard = "[hyper]\nkey = \"caps_lock\"\n\n[shortcuts]\n\"hyper+f\" = \"com.apple.finder\"\n"
+        let keyboard = "[hyper]\nkey = \"caps_lock\"\n\n[shortcuts]\n\"hyper+f\" = \"finder\"\n"
         let file = "/dots/keyboard.toml"
-        let report = config.load("", from: path, moduleFiles: ["keyboard": .text(path: file, keyboard)])
+        let report = config.load("", from: path, moduleFiles: ["keyboard": .text(path: file, keyboard)], apps: .sample)
         #expect(report.problems.isEmpty)
         #expect(config.settings["keyboard"]?["hyper"] == .table(["key": .string("caps_lock")]))
     }

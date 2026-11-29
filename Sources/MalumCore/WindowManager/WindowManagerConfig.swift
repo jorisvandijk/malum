@@ -81,7 +81,7 @@ struct WindowManagerConfig: Equatable, Sendable {
                     keys: "what floats, such as \"password_prompts\"",
                     settings: [
                         CatalogSetting(
-                            appKey, "The app, by bundle ID.", .app(before: "", after: ""),
+                            appKey, "The app, by name.", .app(before: "", after: ""),
                             [.own(floatTable, CatalogEntries.entry, appKey)]),
                         CatalogSetting(
                             titleKey,
@@ -112,8 +112,8 @@ struct WindowManagerConfig: Equatable, Sendable {
     }
 
     /// Reads `text`, the contents of `window_manager.toml`, through `catalog`: the tables it gave,
-    /// or nil when an error stops it, and every problem found.
-    static func read(file text: String) -> (table: ConfigTable?, problems: [ConfigProblem]) {
+    /// with each app's name looked up in `apps`, or nil when an error stops it, and every problem found.
+    static func read(file text: String, apps: AppNames) -> (table: ConfigTable?, problems: [ConfigProblem]) {
         var reader: TableReader
         do {
             reader = try TableReader(text, file: Paths.moduleTOMLName(module))
@@ -123,7 +123,7 @@ struct WindowManagerConfig: Equatable, Sendable {
         // `enabled` is reported by the config, which says it belongs in `malum.toml`.
         reader.unknownKeys(
             reader.document.filter { $0.key != ConfigSchema.switchKey }, at: [], known: catalog.topTables)
-        let own = catalog.own(&reader, home: "")
+        let own = catalog.own(&reader, home: "", apps: apps)
         _ = read(own) { path, text in reader.add(.error, at: path, text(TableReader.dotted(path))) }
         let problems = reader.problemsByLine
         return (reader.hasErrors ? nil : own, problems)

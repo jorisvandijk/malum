@@ -61,8 +61,9 @@ struct AppConfig: Sendable {
     }
 
     /// What the app gets from its file in `apps/`, which `reader` holds, adding each problem found
-    /// to `reader`. A path in the home folder is filled in with `home`.
-    func read(_ reader: inout TableReader, home: String) -> AppSettings {
+    /// to `reader`. A path in the home folder is filled in with `home`, and an app's name with what
+    /// `apps` knows of it.
+    func read(_ reader: inout TableReader, home: String, apps: AppNames = AppNames()) -> AppSettings {
         let extensionTables = extensions == nil ? [] : [Self.extensionsTable]
         guard let catalog else {
             let tables = files.flatMap(\.tables) + preferenceTables.map(\.table) + extensionTables
@@ -72,7 +73,7 @@ struct AppConfig: Sendable {
         }
         reader.unknownKeys(reader.document, at: [], known: catalog.topTables + extensionTables)
         let document = jsonPreferences ? PlistText.jsonData : PlistText.document
-        let reading = catalog.read(&reader, home: home, document: document)
+        let reading = catalog.read(&reader, home: home, apps: apps, document: document)
         let tables = catalog.tables(reading.files, &reader)
         let appFiles = files.flatMap { $0.read(tables, app: name, reader: &reader) }
         let preferences = catalog.merged(reading.preferences, &reader) + policies(in: tables)

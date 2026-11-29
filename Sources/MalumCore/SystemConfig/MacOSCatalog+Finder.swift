@@ -111,7 +111,7 @@ extension MacOSCatalog {
                     .domain(Domain.dock, "autohide-time-modifier"),
                 ]),
             CatalogSetting(
-                "pinned_apps", "The apps kept in the Dock, by their full paths. An empty list keeps none.",
+                "pinned_apps", "The apps kept in the Dock, by name. An empty list keeps none.",
                 .list(.dockApps), [.domain(Domain.dock, "persistent-apps")]),
             CatalogSetting(
                 "pinned_folders", "The folders kept in the Dock, by their full paths. An empty list keeps none.",

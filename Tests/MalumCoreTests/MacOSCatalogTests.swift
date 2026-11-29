@@ -147,10 +147,14 @@ struct MacOSCatalogTests {
             [keyboard]
             input_sources = ["us"]
             [dock]
-            pinned_apps = ["/Applications/Safari.app"]
+            pinned_apps = ["safari", "password_prompts", "zed"]
             pinned_folders = []
             """)
-        #expect(problems.isEmpty)
+        #expect(
+            problems == [
+                Message(.warn, "macos.toml line 4: dock.pinned_apps: no app is called password_prompts"),
+                Message(.warn, "macos.toml line 4: dock.pinned_apps: no app is called zed"),
+            ])
         #expect(
             preferences == [
                 """

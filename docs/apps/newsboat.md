@@ -70,9 +70,9 @@ The app newsboat opens links in.
 
 ### `app`
 
-The app's bundle ID.
+The app, by name.
 
-- Value: an app's bundle ID, such as "net.librewolf.librewolf"
+- Value: an app's name, its file name in lowercase with _ between words, such as "bitwarden"
 - Writes: `$HOME/.config/newsboat/config` `browser`
 
 ## `[reload]`

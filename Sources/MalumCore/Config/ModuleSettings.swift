@@ -5,10 +5,14 @@ public struct ModuleSettings: Equatable, Sendable {
     public let table: ConfigTable
     /// The text of the module's own file as it was checked, or nil when the settings are in `malum.toml`.
     public let file: String?
+    /// The apps installed when the settings were checked, which the names in them were looked up in.
+    public let apps: AppNames
 
-    /// Creates settings from `table` and the checked text of the module's own `file`.
-    public init(table: ConfigTable = [:], file: String? = nil) {
+    /// Creates settings from `table` and the checked text of the module's own `file`, whose app
+    /// names were looked up in `apps`.
+    public init(table: ConfigTable = [:], file: String? = nil, apps: AppNames = AppNames()) {
         self.table = table
         self.file = file
+        self.apps = apps
     }
 }

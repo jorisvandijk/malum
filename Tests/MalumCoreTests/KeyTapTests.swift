@@ -20,7 +20,7 @@ struct KeyTapTests {
 
         [shortcuts]
         "ctrl+shift+v" = "malum.clipboard_history"
-        "hyper+f" = "com.apple.finder"
+        "hyper+f" = "finder"
         "hyper+space" = "malum.launcher"
         """
 
@@ -30,7 +30,7 @@ struct KeyTapTests {
     /// The tap for `text`, with a launcher and clipboard history and no module that opens apps, and
     /// a window manager that takes drags when `drags` is true.
     private func tap(_ text: String = text, drags: Bool = false) throws -> KeyTap {
-        let config = try #require(KeyboardConfig.read(text).config)
+        let config = try #require(KeyboardConfig.read(text, apps: .sample).config)
         var offers = [
             "launcher": HotkeyOffer(actions: ["launcher"]),
             "clipboard_history": HotkeyOffer(actions: ["clipboard_history"]),

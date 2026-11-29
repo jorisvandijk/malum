@@ -1,4 +1,4 @@
-/// The apps Malum opens when it starts, `[startup] apps` in `macos.toml`, by bundle ID: apps that
+/// The apps Malum opens when it starts, `[startup] apps` in `macos.toml`, by name: apps that
 /// don't start at login by themselves. Malum stays out of Login Items, since its login agent starts
 /// it. An app that already runs is left alone.
 @MainActor
@@ -35,7 +35,8 @@ public struct StartupApps {
             guard let text = try files.text(ifFileAt: paths.macOSTOML(in: dots)) else { return }
             var reader = try TableReader(text, file: Paths.macOSTOMLName)
             let catalog = Catalog(file: Paths.macOSTOMLName, tables: [MacOSCatalog.startup])
-            bundleIDs = Self.read(catalog.own(&reader, home: paths.home))
+            let apps = AppNames.installed(files: files, paths: paths)
+            bundleIDs = Self.read(catalog.own(&reader, home: paths.home, apps: apps))
             reader.problemsByLine.map(\.message).forEach(report)
         } catch {
             report(.failed(.openStartupApps, error))

@@ -16,7 +16,7 @@ extension MacOSCatalog {
 
     /// `[default_apps]`.
     static let defaultApps = CatalogTable(
-        name: DefaultApps.table, about: "The apps that open links and files, by bundle ID.",
+        name: DefaultApps.table, about: "The apps that open links and files, by name.",
         settings: DefaultApps.kinds.map { kind in
             CatalogSetting(kind.key, kind.about, .app(before: "", after: ""), [.own(DefaultApps.table, kind.key)])
         })
@@ -96,7 +96,7 @@ extension MacOSCatalog {
         name: StartupApps.table, about: "The apps the menu bar app opens each time it starts.",
         settings: [
             CatalogSetting(
-                StartupApps.appsKey, "The apps, by bundle ID. One that already runs is left alone.", .list(.apps),
+                StartupApps.appsKey, "The apps, by name. One that already runs is left alone.", .list(.apps),
                 [.own(StartupApps.table, StartupApps.appsKey)])
         ])
 

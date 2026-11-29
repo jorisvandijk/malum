@@ -109,7 +109,7 @@ final class MenuFeed {
     private static func openInTerminal(_ arguments: [String], config: LiveConfig, routes: ModuleRoutes) -> Bool {
         guard let executable,
             let launch = TerminalLaunch(
-                settings: config.settings[SystemConfig.id], executable: executable, command: arguments,
+                settings: config.moduleSettings[SystemConfig.id], executable: executable, command: arguments,
                 shell: loginShell())
         else { return false }
         Task {

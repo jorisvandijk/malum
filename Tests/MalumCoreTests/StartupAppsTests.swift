@@ -13,6 +13,10 @@ struct StartupAppsTests {
     private func open(_ macos: String?, apps: FakeAppControl) async -> [Message] {
         var texts = [pointer: "/Users/test/dots\n"]
         texts[file] = macos
+        for (name, bundleID) in [("Amphetamine", "com.if.Amphetamine"), ("Command X", "com.sindresorhus.Command-X")] {
+            let bundle = AppNames.bundle(name, bundleID)
+            texts[bundle.path] = bundle.text
+        }
         var messages: [Message] = []
         await StartupApps(files: FakeFileSystem(texts: texts), paths: paths, apps: apps).open { messages.append($0) }
         return messages
@@ -24,9 +28,13 @@ struct StartupAppsTests {
             pid: 7, bundleID: "com.if.Amphetamine", name: "Amphetamine", isActive: false, isHidden: false,
             isRegular: true)
         let messages = await open(
-            "[startup]\napps = [\"com.if.Amphetamine\", \"com.sindresorhus.Command-X\"]\n", apps: apps)
+            "[startup]\napps = [\"amphetamine\", \"command_x\", \"zed\"]\n", apps: apps)
         #expect(apps.calls == ["open com.sindresorhus.Command-X"])
-        #expect(messages == [Message(.info, "opened com.sindresorhus.Command-X at start")])
+        #expect(
+            messages == [
+                Message(.warn, "macos.toml line 2: startup.apps: no app is called zed"),
+                Message(.info, "opened com.sindresorhus.Command-X at start"),
+            ])
     }
 
     @Test func noListOpensNothing() async {
@@ -46,8 +54,8 @@ struct StartupAppsTests {
 
     @Test func appThatWontOpenIsAWarning() async {
         let apps = FakeAppControl()
-        apps.openError = .notInstalled("com.example.gone")
-        let messages = await open("[startup]\napps = [\"com.example.gone\"]\n", apps: apps)
+        apps.openError = .notInstalled("com.if.Amphetamine")
+        let messages = await open("[startup]\napps = [\"amphetamine\"]\n", apps: apps)
         #expect(messages.map(\.level) == [.warn])
     }
 }

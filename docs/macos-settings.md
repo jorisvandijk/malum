@@ -369,9 +369,9 @@ When the Dock shows: always, when the pointer reaches it, or never.
 
 ### `pinned_apps`
 
-The apps kept in the Dock, by their full paths. An empty list keeps none.
+The apps kept in the Dock, by name. An empty list keeps none.
 
-- Value: a list of apps' full paths, such as "/Applications/Safari.app"
+- Value: a list of apps' names, such as "safari"
 - Writes: `com.apple.dock` `persistent-apps`
 
 ### `pinned_folders`
@@ -479,19 +479,19 @@ Seconds after the screen goes black, such as when it dims, sleeps or shows the s
 
 ## `[default_apps]`
 
-The apps that open links and files, by bundle ID.
+The apps that open links and files, by name.
 
 ### `browser`
 
 The app that opens web links (`http`, `https`) and web pages.
 
-- Value: an app's bundle ID, such as "net.librewolf.librewolf"
+- Value: an app's name, its file name in lowercase with _ between words, such as "bitwarden"
 
 ### `video`
 
 The app that opens video files.
 
-- Value: an app's bundle ID, such as "net.librewolf.librewolf"
+- Value: an app's name, its file name in lowercase with _ between words, such as "bitwarden"
 
 ## `[sudo]`
 
@@ -676,9 +676,9 @@ The apps the menu bar app opens each time it starts.
 
 ### `apps`
 
-The apps, by bundle ID. One that already runs is left alone.
+The apps, by name. One that already runs is left alone.
 
-- Value: a list of apps' bundle IDs, such as "net.librewolf.librewolf"
+- Value: a list of apps' names, such as "librewolf"
 
 ## `[home_folders]`
 

@@ -27,19 +27,19 @@ struct CatalogOwnTests {
     /// The tables `toml` gives and the problems found.
     private func own(_ toml: String) throws -> (table: ConfigTable, problems: [Message]) {
         var reader = try TableReader(toml, file: catalog.file)
-        let table = catalog.own(&reader, home: "")
+        let table = catalog.own(&reader, home: "", apps: .sample)
         return (table, reader.problems.map(\.message))
     }
 
     @Test func settingsAndEntriesGoWhereTheirTargetsSay() throws {
         let (table, problems) = try own(
-            "[window]\nwidth_px = 40\n[items.one]\napp = \"com.example.one\"\nnote = \"hi\"\n[items.two]\napp = \"com.example.two\"\n"
+            "[window]\nwidth_px = 40\n[items.one]\napp = \"finder\"\nnote = \"hi\"\n[items.two]\napp = \"kitty\"\n"
         )
         #expect(problems.isEmpty)
         #expect(table.value(at: ["window", "width"]) == .integer(40))
-        #expect(table.value(at: ["items", "one", "app"]) == .string("com.example.one"))
+        #expect(table.value(at: ["items", "one", "app"]) == .string("com.apple.finder"))
         #expect(table.value(at: ["items", "one", "note"]) == .string("hi"))
-        #expect(table.value(at: ["items", "two", "app"]) == .string("com.example.two"))
+        #expect(table.value(at: ["items", "two", "app"]) == .string("net.kovidgoyal.kitty"))
         #expect(table.value(at: ["items", "two", "note"]) == nil)
     }
 
