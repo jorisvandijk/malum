@@ -68,16 +68,8 @@ struct TapSessionTests {
     @Test func endClosesAnOpenSwitcher() throws {
         let session = try session()
         #expect(session.decide(press(KeyMapping.hyperTarget)) == .swallow)
-        #expect(session.decide(press(.tab)) == .swallow)
-        #expect(session.decide(press(.tab)) == .openSwitcher([[.cmd], [.cmd]]))
+        #expect(session.decide(press(.tab)) == .openSwitcher([.cmd]))
         #expect(session.end() == .closeSwitcher)
-    }
-
-    @Test func endForgetsAWaitingSwitchBack() throws {
-        let session = try session()
-        #expect(session.decide(press(KeyMapping.hyperTarget)) == .swallow)
-        #expect(session.decide(press(.tab)) == .swallow)
-        #expect(session.end() == .pass)
     }
 
     @Test func endedSessionPassesEveryEvent() throws {

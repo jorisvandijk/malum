@@ -37,7 +37,7 @@ The [keyboard.toml reference](keyboard-settings.md) lists every table and the va
 
 The key that holds ctrl, option, cmd and shift down together while you hold it. One of `caps_lock`, `left_option`, `right_option`, `right_command` or `f13` to `f20`. Leave it out for no hyper key.
 
-Other apps see the hyper key as all four modifiers, so a shortcut such as hyper+k works in any app that lets you set one. A quick hyper+tab switches back to the app you used before, without the app switcher. Hold hyper and press tab again, or press hyper+shift+tab, and the app switcher opens, as with cmd+tab. With the [window manager](window-manager.md#adjusting-the-split) on, hyper+drag moves the borders between an app's windows, and that click doesn't reach the app.
+Other apps see the hyper key as all four modifiers, so a shortcut such as hyper+k works in any app that lets you set one. Hyper+tab opens the app switcher, as cmd+tab does. After a quick hyper+tab, Malum also makes sure the app you used before comes to the front, since macOS sometimes ignores the switcher. With the [window manager](window-manager.md#adjusting-the-split) on, hyper+drag moves the borders between an app's windows, and that click doesn't reach the app.
 
 ### [remaps]
 
