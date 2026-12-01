@@ -9,10 +9,10 @@ import Foundation
 ///
 /// The hyper key arrives as `KeyMapping.hyperTarget`. It's swallowed, and while it's held every
 /// other key gets all four modifiers, so other apps see a normal hyper combination. A shortcut a
-/// module handles runs once, never on repeat, and its key-up is swallowed too. A quick hyper+tab,
-/// one tab and then hyper let go, switches back to the app that was in front before, without the
-/// app switcher, since macOS sometimes ignores the cmd+tab Malum posts. A second tab, or shift, opens
-/// the app switcher as cmd+tab does, and keeps it open until the hyper key is let go. A click with the
+/// module handles runs once, never on repeat, and its key-up is swallowed too. hyper+tab opens the
+/// app switcher as cmd+tab does, and keeps it open until the hyper key is let go. macOS sometimes
+/// ignores the cmd+tab Malum posts, so after a quick hyper+tab, one plain tab and nothing else,
+/// Malum also brings the previous app forward itself. A click with the
 /// hyper key held, when a module takes drags, is swallowed with the drag that follows, which goes to
 /// that module instead; without hyper, clicks pass.
 ///
@@ -49,14 +49,14 @@ struct KeyTap: Sendable {
             return decide(press)
         case .modifiersChanged(let held):
             // Shift, to go back through the apps, must not look like cmd let go.
-            guard switching == .open else { return .pass }
+            guard switching != .idle else { return .pass }
             return .passAs(held.union(Self.switcher))
         case .pointer(let drag):
             return decide(drag)
         case .switchedOff:
             swallowed.removeAll()
             // A drag and the app switcher never run together, so at most one is left to end.
-            if letGo() == .open {
+            if letGo() != .idle {
                 return .closeSwitcher
             }
             guard let location = dragLocation else { return .pass }
@@ -86,9 +86,9 @@ struct KeyTap: Sendable {
             return hyperKey(press)
         }
         guard press.isDown else { return release(press) }
-        if switching == .waiting, press.keyCode != Key.tab.keyCode {
-            // hyper is in use for something else now, so letting it go mustn't switch apps.
-            switching = .idle
+        if switching == .quick, !press.isRepeat {
+            // Another key with the switcher open, so the switcher picks the app on its own.
+            switching = .open
         }
         if press.isRepeat, swallowed.contains(press.keyCode) {
             return .swallow
@@ -99,8 +99,8 @@ struct KeyTap: Sendable {
             return .swallow
         }
         guard hyperHeld else { return .pass }
-        if switching != .open, dragLocation == nil, press.keyCode == Key.tab.keyCode {
-            return tab(press)
+        if switching == .idle, dragLocation == nil, press.keyCode == Key.tab.keyCode {
+            return openSwitcher(press)
         }
         return passHeld(press)
     }
@@ -113,7 +113,7 @@ struct KeyTap: Sendable {
         }
         switch letGo() {
         case .idle: return .swallow
-        case .waiting: return .switchBack
+        case .quick: return .switchBack
         case .open: return .closeSwitcher
         }
     }
@@ -125,29 +125,17 @@ struct KeyTap: Sendable {
         return passHeld(press)
     }
 
-    /// The tab in `press`, with the hyper key held and the app switcher not open yet. A first plain
-    /// tab waits to see whether hyper is let go, which switches back. A second tab, or one with
-    /// shift, opens the app switcher with every tab so far.
-    private mutating func tab(_ press: KeyPress) -> TapDecision {
+    /// Opens the app switcher with the tab in `press`. A plain tab may turn out to be a quick one.
+    private mutating func openSwitcher(_ press: KeyPress) -> TapDecision {
         swallowed.insert(press.keyCode)
         let modifiers = Self.switcherModifiers(press)
-        let tabs: [Set<Modifier>]
-        switch switching {
-        case .idle where modifiers == Self.switcher:
-            switching = .waiting
-            return .swallow
-        case .idle, .open:
-            tabs = [modifiers]
-        case .waiting:
-            tabs = [Self.switcher, modifiers]
-        }
-        switching = .open
-        return .openSwitcher(tabs)
+        switching = modifiers == Self.switcher ? .quick : .open
+        return .openSwitcher(modifiers)
     }
 
     /// `press` with the hyper key held: as cmd while the app switcher is open, as hyper otherwise.
     private func passHeld(_ press: KeyPress) -> TapDecision {
-        guard switching == .open else { return .passAs(Self.hyper) }
+        guard switching != .idle else { return .passAs(Self.hyper) }
         return .passAs(Self.switcherModifiers(press))
     }
 
@@ -174,10 +162,11 @@ struct KeyTap: Sendable {
 
 /// How far hyper+tab got while the hyper key is held.
 private enum SwitchState: Equatable {
-    /// No tab yet.
+    /// The app switcher isn't open.
     case idle
-    /// One plain tab, which switches back when hyper is let go without another tab.
-    case waiting
-    /// The app switcher is open.
+    /// The app switcher is open after one plain tab and nothing else, so letting go of hyper also
+    /// switches back itself.
+    case quick
+    /// The app switcher is open, and picks the app on its own.
     case open
 }

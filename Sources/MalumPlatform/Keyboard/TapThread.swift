@@ -18,8 +18,10 @@ final class TapThread: @unchecked Sendable {  // SAFETY: every var is only used 
 
     /// Decides what to do with each event.
     private let session: TapSession
-    /// Switches back to the app that was in front before, for a quick hyper+tab. Called on the
-    /// tap's thread, so it must hand the work on and return straight away.
+    /// Notes the app to switch back to, as the app switcher opens. Called on the tap's thread, so it
+    /// must hand the work on and return straight away, as must `switchBack`.
+    private let remember: @Sendable () -> Void
+    /// Brings the app `remember` noted to the front, for a quick hyper+tab.
     private let switchBack: @Sendable () -> Void
     /// Guards what the callback and `stop` share across threads.
     private let lock = NSLock()
@@ -34,9 +36,13 @@ final class TapThread: @unchecked Sendable {  // SAFETY: every var is only used 
     /// Sends the app switcher's waiting tab once it's due, on the tap's run loop.
     private var tabTimer: CFRunLoopTimer?
 
-    /// A tap that hands its events to `session` and calls `switchBack` for a quick hyper+tab.
-    init(session: TapSession, switchBack: @escaping @Sendable () -> Void) {
+    /// A tap that hands its events to `session`, calls `remember` as the app switcher opens and
+    /// `switchBack` when a quick hyper+tab closes it.
+    init(
+        session: TapSession, remember: @escaping @Sendable () -> Void, switchBack: @escaping @Sendable () -> Void
+    ) {
         self.session = session
+        self.remember = remember
         self.switchBack = switchBack
     }
 
@@ -136,10 +142,12 @@ final class TapThread: @unchecked Sendable {  // SAFETY: every var is only used 
             return event
         case .swallow, .run, .drag:
             return nil
-        case .openSwitcher(let tabs):
-            openSwitcher(tabs)
+        case .openSwitcher(let modifiers):
+            remember()
+            openSwitcher(modifiers)
             return nil
         case .switchBack:
+            closeSwitcher()
             switchBack()
             return nil
         case .closeSwitcher:
@@ -154,17 +162,17 @@ final class TapThread: @unchecked Sendable {  // SAFETY: every var is only used 
         closeSwitcher()
     }
 
-    /// Holds cmd down now and sends the tabs that open the app switcher once they're due.
-    private func openSwitcher(_ tabs: [Set<Modifier>]) {
+    /// Holds cmd down now and sends the tab that opens the app switcher once it's due.
+    private func openSwitcher(_ modifiers: Set<Modifier>) {
         let keys = lock.withLock {
-            let keys = switcher.open(tabs)
+            let keys = switcher.open(modifiers)
             scheduleTab()
             return keys
         }
         SyntheticKeys.send(keys)
     }
 
-    /// Sends the waiting tabs, now that they're due.
+    /// Sends the waiting tab, now that it's due.
     private func sendDueTab() {
         let keys = lock.withLock {
             tabTimer = nil

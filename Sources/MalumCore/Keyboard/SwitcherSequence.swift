@@ -1,43 +1,44 @@
 /// The order the app switcher's keys go out in, so macOS sees cmd held before the tab that opens it.
 ///
 /// macOS sometimes ignores a tab that arrives in the same instant as the cmd before it, and the tab
-/// then reaches the front app as a plain tab. So the tabs wait `tabDelaySeconds` after cmd goes
-/// down, as they do when someone presses cmd+tab by hand. Letting go before then sends the waiting
-/// tabs first, so cmd never goes up before its tabs.
+/// then reaches the front app as a plain tab. So the tab waits `tabDelaySeconds` after cmd goes
+/// down, as it does when someone presses cmd+tab by hand. Letting go before then sends the waiting
+/// tab first, so cmd never goes up before its tab.
 ///
 /// It does no I/O: the event tap posts the keys it hands out.
 public struct SwitcherSequence: Sendable {
     /// How long the tab waits after cmd goes down, in seconds.
     public static let tabDelaySeconds = 0.015
 
-    /// The modifiers of each tab that waits to go out, in order.
-    private var waitingTabs: [Set<Modifier>] = []
+    /// The modifiers of the tab that waits to go out, if one does.
+    private var waitingTab: Set<Modifier>?
 
     /// Nothing waiting.
     public init() {}
 
-    /// Opens the app switcher: cmd goes down now, and a tab for each of `tabs`, in order, once
-    /// `tabDue` is called. Tabs still waiting from before go out first.
-    public mutating func open(_ tabs: [Set<Modifier>]) -> [SwitcherKey] {
-        let waiting = sendWaitingTabs()
-        waitingTabs = tabs
+    /// Opens the app switcher: cmd goes down now, and a tab with `modifiers` once `tabDue` is
+    /// called. A tab still waiting from before goes out first.
+    public mutating func open(_ modifiers: Set<Modifier>) -> [SwitcherKey] {
+        let waiting = sendWaitingTab()
+        waitingTab = modifiers
         return waiting + [.commandDown]
     }
 
-    /// The waiting tabs, once `tabDelaySeconds` have passed. Nothing when they went out already.
+    /// The waiting tab, once `tabDelaySeconds` have passed. Nothing when it went out already.
     public mutating func tabDue() -> [SwitcherKey] {
-        sendWaitingTabs()
+        sendWaitingTab()
     }
 
-    /// Closes the app switcher, which picks the app: the waiting tabs if there are any, then cmd up.
+    /// Closes the app switcher, which picks the app: the waiting tab if there is one, then cmd up.
     public mutating func close() -> [SwitcherKey] {
-        sendWaitingTabs() + [.commandUp]
+        sendWaitingTab() + [.commandUp]
     }
 
-    /// The waiting tabs, which no longer wait.
-    private mutating func sendWaitingTabs() -> [SwitcherKey] {
-        defer { waitingTabs = [] }
-        return waitingTabs.map(SwitcherKey.tab)
+    /// The waiting tab, which no longer waits.
+    private mutating func sendWaitingTab() -> [SwitcherKey] {
+        guard let modifiers = waitingTab else { return [] }
+        waitingTab = nil
+        return [.tab(modifiers)]
     }
 }
 

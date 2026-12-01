@@ -131,39 +131,39 @@ struct KeyTapTests {
         #expect(try decisions([hyperKey(down: true)], from: tap("")) == [.pass])
     }
 
-    @Test func quickHyperTabSwitchesBackWithoutTheSwitcher() throws {
+    @Test func hyperTabOpensTheSwitcherUntilHyperIsLetGo() throws {
         let events = [
             hyperKey(down: true), try key("tab"), try key("tab", repeating: true), try key("tab", down: false),
-            hyperKey(down: false),
-        ]
-        #expect(try decisions(events) == [.swallow, .swallow, .swallow, .swallow, .switchBack])
-    }
-
-    @Test func secondTabOpensTheSwitcherWithBothTabsUntilHyperIsLetGo() throws {
-        let events = [
-            hyperKey(down: true), try key("tab"), try key("tab", down: false), try key("tab"),
-            try key("tab", down: false), try key("tab"), try key("tab", down: false), hyperKey(down: false),
+            try key("tab"), try key("tab", down: false), hyperKey(down: false),
         ]
         let decisions = try decisions(events)
         #expect(
             decisions == [
-                .swallow, .swallow, .swallow, .openSwitcher([[.cmd], [.cmd]]), .swallow, .passAs([.cmd]),
-                .passAs([.cmd]), .closeSwitcher,
+                .swallow, .openSwitcher([.cmd]), .swallow, .swallow, .passAs([.cmd]), .passAs([.cmd]), .closeSwitcher,
             ])
     }
 
-    @Test func anotherKeyAfterTheTabCancelsTheSwitchBack() throws {
-        let target = HotkeyTarget(module: "launcher", action: .module("launcher"))
+    @Test func quickHyperTabAlsoSwitchesBack() throws {
         let events = [
-            hyperKey(down: true), try key("tab"), try key("tab", down: false), try key("space"),
-            try key("space", down: false), hyperKey(down: false),
+            hyperKey(down: true), try key("tab"), try key("tab", repeating: true), try key("tab", down: false),
+            hyperKey(down: false),
         ]
-        #expect(try decisions(events) == [.swallow, .swallow, .swallow, .run(target), .swallow, .swallow])
+        #expect(try decisions(events) == [.swallow, .openSwitcher([.cmd]), .swallow, .swallow, .switchBack])
     }
 
-    @Test func hyperLetGoWithoutATabSwitchesNothing() throws {
-        let events = [hyperKey(down: true), try key("k"), try key("k", down: false), hyperKey(down: false)]
-        #expect(try decisions(events) == [.swallow, .passAs(hyper), .passAs(hyper), .swallow])
+    @Test func shiftTabLeavesItToTheSwitcher() throws {
+        let events = [
+            hyperKey(down: true), try key("tab", held: [.shift]), try key("tab", down: false), hyperKey(down: false),
+        ]
+        #expect(try decisions(events) == [.swallow, .openSwitcher([.cmd, .shift]), .swallow, .closeSwitcher])
+    }
+
+    @Test func anotherKeyAfterTheTabLeavesItToTheSwitcher() throws {
+        let events = [
+            hyperKey(down: true), try key("tab"), try key("tab", down: false), try key("k"), hyperKey(down: false),
+        ]
+        #expect(
+            try decisions(events) == [.swallow, .openSwitcher([.cmd]), .swallow, .passAs([.cmd]), .closeSwitcher])
     }
 
     @Test func shiftGoesBackThroughTheSwitcher() throws {
@@ -173,16 +173,7 @@ struct KeyTapTests {
         ]
         let decisions = try decisions(events)
         #expect(
-            decisions == [
-                .swallow, .openSwitcher([[.cmd, .shift]]), .passAs([.cmd, .shift]), .passAs([.cmd, .shift]),
-            ])
-    }
-
-    @Test func shiftOnTheSecondTabGoesBackFromTheFirst() throws {
-        let events = [
-            hyperKey(down: true), try key("tab"), try key("tab", down: false), try key("tab", held: [.shift]),
-        ]
-        #expect(try decisions(events) == [.swallow, .swallow, .swallow, .openSwitcher([[.cmd], [.cmd, .shift]])])
+            decisions == [.swallow, .openSwitcher([.cmd, .shift]), .passAs([.cmd, .shift]), .passAs([.cmd, .shift])])
     }
 
     @Test func modifierChangeWithoutTheSwitcherPassesAsItIs() throws {
@@ -191,8 +182,8 @@ struct KeyTapTests {
 
     @Test func bindingStillRunsWhileTheSwitcherIsOpen() throws {
         let target = HotkeyTarget(module: "launcher", action: .module("launcher"))
-        let events = [hyperKey(down: true), try key("tab", held: [.shift]), try key("space")]
-        #expect(try decisions(events) == [.swallow, .openSwitcher([[.cmd, .shift]]), .run(target)])
+        let events = [hyperKey(down: true), try key("tab"), try key("space")]
+        #expect(try decisions(events) == [.swallow, .openSwitcher([.cmd]), .run(target)])
     }
 
     @Test func switchedOffStartsOverWithHyperLetGo() throws {
@@ -201,13 +192,8 @@ struct KeyTapTests {
     }
 
     @Test func switchedOffClosesAnOpenSwitcher() throws {
-        let events = [hyperKey(down: true), try key("tab", held: [.shift]), .switchedOff, try key("k")]
-        #expect(try decisions(events) == [.swallow, .openSwitcher([[.cmd, .shift]]), .closeSwitcher, .pass])
-    }
-
-    @Test func switchedOffForgetsAWaitingSwitchBack() throws {
-        let events = [hyperKey(down: true), try key("tab"), .switchedOff, hyperKey(down: false)]
-        #expect(try decisions(events) == [.swallow, .swallow, .pass, .swallow])
+        let events = [hyperKey(down: true), try key("tab"), .switchedOff, try key("k")]
+        #expect(try decisions(events) == [.swallow, .openSwitcher([.cmd]), .closeSwitcher, .pass])
     }
 
     @Test func switchedOffForgetsSwallowedKeys() throws {
@@ -275,6 +261,6 @@ extension KeyTapTests {
 
     @Test func hyperClickWhileSwitchingPasses() throws {
         let events = [hyperKey(down: true), try key("tab"), .pointer(pointer(.began))]
-        #expect(try decisions(events, from: tap(drags: true)) == [.swallow, .swallow, .pass])
+        #expect(try decisions(events, from: tap(drags: true)) == [.swallow, .openSwitcher([.cmd]), .pass])
     }
 }
