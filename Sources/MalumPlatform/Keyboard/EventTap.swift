@@ -11,6 +11,9 @@ import MalumCore
 /// While it runs, macOS is asked not to nap Malum. A napped app runs at background priority, so
 /// its tap answers too late: keys wait, then macOS switches the tap off and the hyper key types F18.
 ///
+/// A quick hyper+tab switches back to the app that was in front before through `SwitchBack`, on the
+/// main actor, and not through the app switcher.
+///
 /// Creating the tap needs Accessibility, and Accessibility alone: a tap that changes events doesn't
 /// need Input Monitoring, which only a tap that listens asks for.
 @MainActor
@@ -23,9 +26,14 @@ public final class EventTap {
     private var thread: TapThread?
     /// Keeps macOS from napping Malum while the tap runs.
     private var activity: (any NSObjectProtocol)?
+    /// Switches back to the app that was in front before. It follows the apps from the start, so it
+    /// knows the order even before the tap first runs.
+    private let switchBack: SwitchBack
 
     /// A tap that isn't running yet.
-    public init() {}
+    public init() {
+        switchBack = SwitchBack()
+    }
 
     /// Whether the tap is catching keys. macOS switches it off for good when Accessibility is taken away.
     public var isRunning: Bool { thread?.isRunning ?? false }
@@ -34,7 +42,10 @@ public final class EventTap {
     /// the tap, which means Accessibility is missing.
     public func start(_ session: TapSession) -> Bool {
         stop()
-        let thread = TapThread(session: session)
+        let previousApp = switchBack
+        let thread = TapThread(session: session) {
+            Task { @MainActor in previousApp.switchBack() }
+        }
         guard thread.start() else { return false }
         self.thread = thread
         activity = ProcessInfo.processInfo.beginActivity(

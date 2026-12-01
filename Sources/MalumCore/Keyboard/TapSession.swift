@@ -65,7 +65,7 @@ public final class TapSession: Sendable {
             continuation.yield(target)
         case .drag(let drag):
             dragContinuation.yield(drag)
-        case .pass, .passAs, .swallow, .openSwitcher, .closeSwitcher:
+        case .pass, .passAs, .swallow, .openSwitcher, .closeSwitcher, .switchBack:
             return
         }
     }

@@ -162,7 +162,7 @@ struct KeyboardModuleTests {
         #expect(catcher.starts == 1)
         #expect(catcher.session === session)
         let tab = KeyPress(keyCode: Key.tab.keyCode, isDown: true, isRepeat: false, modifiers: [])
-        #expect(session.decide(.key(tab)) == .openSwitcher([.cmd]))
+        #expect(session.decide(.key(tab)) == .swallow)
         #expect(runner.commands == [Hidutil.set(try mapping(text)), Hidutil.set(try mapping(text))])
         #expect(keyboard.status == .running)
     }
