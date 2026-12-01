@@ -86,6 +86,10 @@ struct KeyTap: Sendable {
             return hyperKey(press)
         }
         guard press.isDown else { return release(press) }
+        if switching == .waiting, press.keyCode != Key.tab.keyCode {
+            // hyper is in use for something else now, so letting it go mustn't switch apps.
+            switching = .idle
+        }
         if press.isRepeat, swallowed.contains(press.keyCode) {
             return .swallow
         }

@@ -152,6 +152,15 @@ struct KeyTapTests {
             ])
     }
 
+    @Test func anotherKeyAfterTheTabCancelsTheSwitchBack() throws {
+        let target = HotkeyTarget(module: "launcher", action: .module("launcher"))
+        let events = [
+            hyperKey(down: true), try key("tab"), try key("tab", down: false), try key("space"),
+            try key("space", down: false), hyperKey(down: false),
+        ]
+        #expect(try decisions(events) == [.swallow, .swallow, .swallow, .run(target), .swallow, .swallow])
+    }
+
     @Test func hyperLetGoWithoutATabSwitchesNothing() throws {
         let events = [hyperKey(down: true), try key("k"), try key("k", down: false), hyperKey(down: false)]
         #expect(try decisions(events) == [.swallow, .passAs(hyper), .passAs(hyper), .swallow])
