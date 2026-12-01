@@ -18,6 +18,9 @@ final class TapThread: @unchecked Sendable {  // SAFETY: every var is only used 
 
     /// Decides what to do with each event.
     private let session: TapSession
+    /// Switches back to the app that was in front before, for a quick hyper+tab. Called on the
+    /// tap's thread, so it must hand the work on and return straight away.
+    private let switchBack: @Sendable () -> Void
     /// Guards what the callback and `stop` share across threads.
     private let lock = NSLock()
     /// The tap, until it's stopped.
@@ -31,9 +34,10 @@ final class TapThread: @unchecked Sendable {  // SAFETY: every var is only used 
     /// Sends the app switcher's waiting tab once it's due, on the tap's run loop.
     private var tabTimer: CFRunLoopTimer?
 
-    /// A tap that hands its events to `session`.
-    init(session: TapSession) {
+    /// A tap that hands its events to `session` and calls `switchBack` for a quick hyper+tab.
+    init(session: TapSession, switchBack: @escaping @Sendable () -> Void) {
         self.session = session
+        self.switchBack = switchBack
     }
 
     /// Whether the tap is catching keys. macOS switches it off for good when Accessibility is taken away.
@@ -132,8 +136,11 @@ final class TapThread: @unchecked Sendable {  // SAFETY: every var is only used 
             return event
         case .swallow, .run, .drag:
             return nil
-        case .openSwitcher(let modifiers):
-            openSwitcher(modifiers)
+        case .openSwitcher(let tabs):
+            openSwitcher(tabs)
+            return nil
+        case .switchBack:
+            switchBack()
             return nil
         case .closeSwitcher:
             closeSwitcher()
@@ -147,17 +154,17 @@ final class TapThread: @unchecked Sendable {  // SAFETY: every var is only used 
         closeSwitcher()
     }
 
-    /// Holds cmd down now and sends the tab that opens the app switcher once it's due.
-    private func openSwitcher(_ modifiers: Set<Modifier>) {
+    /// Holds cmd down now and sends the tabs that open the app switcher once they're due.
+    private func openSwitcher(_ tabs: [Set<Modifier>]) {
         let keys = lock.withLock {
-            let keys = switcher.open(modifiers)
+            let keys = switcher.open(tabs)
             scheduleTab()
             return keys
         }
         SyntheticKeys.send(keys)
     }
 
-    /// Sends the waiting tab, now that it's due.
+    /// Sends the waiting tabs, now that they're due.
     private func sendDueTab() {
         let keys = lock.withLock {
             tabTimer = nil
