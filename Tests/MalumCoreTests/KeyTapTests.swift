@@ -173,7 +173,9 @@ struct KeyTapTests {
         ]
         let decisions = try decisions(events)
         #expect(
-            decisions == [.swallow, .openSwitcher([[.cmd, .shift]]), .passAs([.cmd, .shift]), .passAs([.cmd, .shift])])
+            decisions == [
+                .swallow, .openSwitcher([[.cmd, .shift]]), .passAs([.cmd, .shift]), .passAs([.cmd, .shift]),
+            ])
     }
 
     @Test func shiftOnTheSecondTabGoesBackFromTheFirst() throws {
