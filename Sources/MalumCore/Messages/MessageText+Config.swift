@@ -98,7 +98,12 @@ extension MessageText {
 
     /// The shortcut at `path`, written dotted, binds `name`, which no module offers.
     static func unknownAction(_ path: String, _ name: String) -> MessageText {
-        "\(path): no module offers \(name)"
+        "\(path): no module offers \(KeyAction.written(name))"
+    }
+
+    /// The shortcut at `path`, written dotted, binds `name`, a module's action written without `malum.`.
+    static func bareAction(_ path: String, _ name: String) -> MessageText {
+        "\(path): write \"\(KeyAction.written(name))\", since \"\(name)\" stops working in the next release"
     }
 
     /// The shortcut at `path`, written dotted, is `hotkey`, which `module` claims for itself.
@@ -180,7 +185,7 @@ extension MessageText {
     static var keyName: MessageText { "a key name, such as \"caps_lock\"" }
 
     /// What a shortcut in `keyboard.toml` does.
-    static var keyAction: MessageText { "an app's bundle ID or a module's action, such as \"launcher\"" }
+    static var keyAction: MessageText { "an app's bundle ID or a \(Project.name) action, such as \"malum.launcher\"" }
 
     /// What a float rule's `title` should be.
     static var titlePattern: MessageText { "a pattern for the window's title, such as \"^Picture-in-Picture$\"" }

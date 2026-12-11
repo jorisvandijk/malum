@@ -95,11 +95,14 @@ struct KeyboardConfig: Equatable, Sendable {
     }
 
     /// The action `value`, found at `path`, or nil and an error when it isn't a bundle ID or a
-    /// module's action.
+    /// module's action. A module's action written without `malum.` is warned about.
     private static func action(_ value: ConfigValue, at path: [String], reader: inout TableReader) -> KeyAction? {
         guard case .string(let text) = value, let action = KeyAction(text) else {
             reader.expect(path, MessageText.keyAction)
             return nil
+        }
+        if KeyAction.isBare(text) {
+            reader.add(.warn, at: path, .bareAction(TableReader.dotted(path), text))
         }
         if case .app(let bundleID) = action, !AppBundle.isBundleID(bundleID) {
             reader.add(.error, at: path, .notBundleID(TableReader.dotted(path)))

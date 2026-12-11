@@ -19,9 +19,9 @@ struct KeyTapTests {
         key = "caps_lock"
 
         [shortcuts]
-        "ctrl+shift+v" = "clipboard_history"
+        "ctrl+shift+v" = "malum.clipboard_history"
         "hyper+f" = "com.apple.finder"
-        "hyper+space" = "launcher"
+        "hyper+space" = "malum.launcher"
         """
 
     /// Every modifier, which the hyper key holds.
