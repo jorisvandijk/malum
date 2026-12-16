@@ -1,5 +1,5 @@
-/// The words for what's wrong in the add-ons, bookmarks, search engines and filters of
-/// `apps/librewolf.toml`.
+/// The words for what's wrong in the add-ons, bookmarks, search engines and filters of a browser
+/// built on Firefox, such as `apps/librewolf.toml`.
 extension MessageText {
     /// What an add-on's ID looks like.
     static let addonID: MessageText =
