@@ -371,6 +371,12 @@ Changing a setting in VSCodium changes `settings.json`, so the next run overwrit
 [info] installed VSCodium extension tamasfe.even-better-toml
 ```
 
+### Zen
+
+`apps/zen.toml` sets up Zen the way `apps/librewolf.toml` sets up LibreWolf: its settings go to its profile, `~/Library/Application Support/Zen/Profiles/default`, as `user.js` and `chrome/userChrome.css`, and its add-ons, bookmarks, search engines and uBlock Origin's filters go into policies in `/Library/Preferences/app.zen-browser.zen`, which asks for your password when they change. It shares LibreWolf's tables, without LibreWolf's tabs, sidebar and toolbar, and adds Zen's own: where its toolbar goes, compact mode and the splash screen. Zen reads all of it when it starts: quit and reopen it after a run. Install Zen itself with the `zen` cask. Every table and setting it takes is in the [zen reference](apps/zen.md).
+
+Malum writes Zen's `profiles.ini` and the profile's `compatibility.ini` only when they're missing, as it does for LibreWolf. Zen that has already run keeps the profile it made: remove `~/Library/Application Support/Zen` while Zen is closed, and the next run gives it Malum's.
+
 ### zsh
 
 `apps/zsh.toml` writes zsh's startup files: `~/.zshenv`, `~/.zprofile`, `~/.zshrc` and zsh-abbr's `~/.config/zsh-abbr/user-abbreviations`. New shells pick up changes; open ones keep what they started with. Malum doesn't change your login shell and installs no plugins: list them in `packages.toml` (`zsh-autosuggestions`, `zsh-syntax-highlighting`, `olets/tap/zsh-abbr`, `fzf`, `zoxide`).
