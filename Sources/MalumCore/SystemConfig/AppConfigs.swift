@@ -1,36 +1,6 @@
 /// Every app system config writes config files or preferences for, each described by its files
 /// and their formats, its preferences domain, or where its extensions come from.
 enum AppConfigs {
-    /// LibreWolf's folder, which holds its profiles.
-    private static let libreWolf = "\(Paths.applicationSupportRoot)/LibreWolf"
-
-    /// LibreWolf's list of profiles, which makes it start with the one Malum writes to. LibreWolf
-    /// keeps the list up to date itself.
-    private static let libreWolfProfiles = """
-        [General]
-        StartWithLastProfile=1
-
-        [Profile0]
-        Default=1
-        IsRelative=1
-        Name=default
-        Path=Profiles/default
-
-        """
-
-    /// Where the `librewolf` cask puts the app.
-    private static let libreWolfApp = "\(Paths.systemApplications)/LibreWolf.app"
-
-    /// What LibreWolf writes in a profile once it has used it. LibreWolf only takes a profile that
-    /// has this, so the one Malum writes to is used from LibreWolf's first start. LibreWolf keeps
-    /// it up to date itself.
-    private static let libreWolfCompatibility = """
-        [Compatibility]
-        LastPlatformDir=\(libreWolfApp)/Contents/Resources
-        LastAppDir=\(libreWolfApp)/Contents/Resources/browser
-
-        """
-
     /// Where MarkEdit reads its settings file and the CSS it adds to the editor.
     private static let markEditDocuments = Paths.containerDocuments(of: AppCatalogs.Domain.markEdit)
 
@@ -55,21 +25,7 @@ enum AppConfigs {
                     always: true)
             ],
             catalog: AppCatalogs.kitty),
-        AppConfig(
-            name: "librewolf",
-            policies: "/Library/Preferences/net.librewolf.librewolf",
-            files: [
-                AppConfigFile("\(libreWolf)/profiles.ini", .fixed(libreWolfProfiles), onlyWhenMissing: true),
-                AppConfigFile(
-                    "\(libreWolf)/Profiles/default/compatibility.ini", .fixed(libreWolfCompatibility),
-                    onlyWhenMissing: true),
-                AppConfigFile(
-                    "\(libreWolf)/Profiles/default/user.js",
-                    .calls(table: LibreWolfPolicies.settingsTable, function: "user_pref")),
-                AppConfigFile(
-                    "\(libreWolf)/Profiles/default/chrome/userChrome.css", .css(table: LibreWolfPolicies.cssTable)),
-            ],
-            catalog: AppCatalogs.libreWolf),
+        FirefoxBrowser.libreWolf.config(AppCatalogs.libreWolf),
         AppConfig(
             name: "markedit",
             domain: AppCatalogs.Domain.markEdit,

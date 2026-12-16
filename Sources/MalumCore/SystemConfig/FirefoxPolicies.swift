@@ -1,15 +1,15 @@
 import Foundation
 
-/// What LibreWolf's catalog can't write key by key: its policies take add-ons, bookmarks, search
-/// engines and uBlock Origin's filters as lists of tables, and its toolbar is one JSON text that
-/// also names the add-ons' buttons. The catalog's data tables and settings put what the file says
-/// where these go, and `arrange` turns it into what LibreWolf reads.
-enum LibreWolfPolicies {
+/// What the catalog of a browser built on Firefox can't write key by key: its policies take add-ons,
+/// bookmarks, search engines and uBlock Origin's filters as lists of tables, and its toolbar is one
+/// JSON text that also names the add-ons' buttons. The catalog's data tables and settings put what
+/// the file says where these go, and `arrange` turns it into what the browser reads.
+enum FirefoxPolicies {
     /// The table of preferences written to `user.js`.
     static let settingsTable = "settings"
     /// The table of CSS written to `userChrome.css`.
     static let cssTable = "css"
-    /// The policy LibreWolf ignores the rest without.
+    /// The policy Firefox ignores the rest without.
     private static let policiesEnabled = "EnterprisePoliciesEnabled"
     /// The policy that installs add-ons.
     static let extensionSettings = "ExtensionSettings"
@@ -28,7 +28,7 @@ enum LibreWolfPolicies {
     /// Where uBlock Origin's policies go.
     static let uBlockOrigin = [AppConfig.policiesTable, "3rdparty", "Extensions", uBlockOriginID]
 
-    /// Where a bookmark goes, by the name LibreWolf's policy gives it.
+    /// Where a bookmark goes, by the name Firefox's policy gives it.
     enum Placement {
         /// The Bookmarks menu.
         static let menu = "menu"
@@ -60,8 +60,8 @@ enum LibreWolfPolicies {
     private static let filterComment = "! "
     /// What a search address holds for what's searched.
     private static let searchTerms = "%s"
-    /// What LibreWolf takes in place of `searchTerms`.
-    private static let libreWolfSearchTerms = "{searchTerms}"
+    /// What Firefox takes in place of `searchTerms`.
+    private static let firefoxSearchTerms = "{searchTerms}"
 
     /// uBlock Origin's setting that trusts its own filters, as `on` says.
     static func trustedFilters(_ on: Bool) -> ConfigValue {
@@ -69,7 +69,7 @@ enum LibreWolfPolicies {
     }
 
     /// `tables` with the add-ons, bookmarks, search engines, uBlock Origin's filters and the toolbar
-    /// in the form LibreWolf reads, with a problem in `reader` for each that's wrong. When there are
+    /// in the form Firefox reads, with a problem in `reader` for each that's wrong. When there are
     /// policies, it turns them on.
     static func arrange(_ tables: ConfigTable, _ reader: inout TableReader) -> ConfigTable {
         var tables = tables
@@ -150,7 +150,7 @@ enum LibreWolfPolicies {
     /// How many parts an add-on's ID of a name and a domain has.
     private static let idParts = 2
 
-    /// The name LibreWolf gives the toolbar button of the add-on `id`.
+    /// The name Firefox gives the toolbar button of the add-on `id`.
     private static func buttonID(of id: String) -> String {
         let name = id.lowercased().map { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") ? $0 : "_" }
         return String(name) + "-browser-action"
@@ -171,7 +171,7 @@ enum LibreWolfPolicies {
             "toolbar-menubar": .array([.string("menubar-items")]),
             "widget-overflow-fixed-list": .array([]),
         ]
-        // Buttons LibreWolf has seen aren't added to the toolbar again; the developer tools' button
+        // Buttons Firefox has seen aren't added to the toolbar again; the developer tools' button
         // would be otherwise, as would each add-on's.
         return .table([
             "currentVersion": .integer(toolbarVersion),
@@ -182,7 +182,7 @@ enum LibreWolfPolicies {
         ])
     }
 
-    /// The version of the toolbar's layout LibreWolf writes, which it updates from when it's older.
+    /// The version of the toolbar's layout Firefox writes, which it updates from when it's older.
     private static let toolbarVersion = 20
 
     // MARK: - Bookmarks
@@ -220,7 +220,7 @@ enum LibreWolfPolicies {
             }
             var engine: ConfigTable = [
                 "Name": .string(name),
-                "URLTemplate": .string(address.replacingOccurrences(of: searchTerms, with: libreWolfSearchTerms)),
+                "URLTemplate": .string(address.replacingOccurrences(of: searchTerms, with: firefoxSearchTerms)),
                 "Method": .string("GET"),
                 "IconURL": .string("\(scheme)://\(host)/favicon.ico"),
             ]
