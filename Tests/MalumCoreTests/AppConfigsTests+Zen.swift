@@ -7,13 +7,22 @@ extension AppConfigsTests {
     private static let zen = "Library/Application Support/Zen"
     private static let zenPolicies = "/Library/Preferences/app.zen-browser.zen"
 
-    /// The `user.js` `text` asks for, the policies' domains, and the problems found in it.
-    private func zenRead(_ text: String) throws -> (userJS: String, domains: Set<String>, problems: [Message]) {
+    /// What Zen gets from its file: `user.js`, the policies' domains, and the problems.
+    private struct ZenRead {
+        let userJS: String
+        let domains: Set<String>
+        let problems: [Message]
+    }
+
+    /// The `user.js` and policies' domains `text` asks for, and the problems found in it.
+    private func zenRead(_ text: String) throws -> ZenRead {
         let config = try #require(AppConfigs.app(named: "zen"))
         var reader = try TableReader(text, file: "apps/zen.toml")
         let read = config.read(&reader, home: "/Users/test")
         let userJS = read.files.first { $0.path == "\(Self.zen)/Profiles/default/user.js" }?.text ?? ""
-        return (userJS, Set(read.preferences.map(\.domain)), reader.problems.map { Message($0.level, $0.text) })
+        return ZenRead(
+            userJS: userJS, domains: Set(read.preferences.map(\.domain)),
+            problems: reader.problems.map { Message($0.level, $0.text) })
     }
 
     @Test func zenWritesItsProfileInItsOwnFolder() throws {
