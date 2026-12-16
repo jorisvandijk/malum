@@ -63,7 +63,8 @@ extension AppCatalogs {
         name: "compact_mode", about: "Compact mode, which hides the sidebar until it's needed.",
         settings: [
             CatalogSetting(
-                "enabled", "Whether Zen starts in compact mode. Zen's own shortcut still turns it on and off while Zen runs.",
+                "enabled",
+                "Whether Zen starts in compact mode. Zen's own shortcut still turns it on and off while Zen runs.",
                 .flag, [zen("zen.view.compact.enable-at-startup")]),
             CatalogSetting(
                 "show_on_hover", "Whether pointing at the edge of the window shows the hidden sidebar.", .flag,
