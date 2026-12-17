@@ -13,7 +13,7 @@ extension AppCatalogs {
 
     /// `apps/librewolf.toml`.
     static let libreWolf = firefox.catalog([
-        libreWolfAppearance, firefox.window, firefox.startup, libreWolfPrivacy, firefox.extensions,
+        libreWolfAppearance, firefox.window, firefox.startup(), libreWolfPrivacy, firefox.extensions,
         libreWolfTabs, libreWolfSidebar, libreWolfToolbar, firefox.bookmarksToolbar, firefox.addressBar,
         firefox.search, firefox.translations, firefox.navigation, firefox.video, firefox.websites,
         firefox.uBlockOrigin, firefox.css,
@@ -40,10 +40,6 @@ extension AppCatalogs {
         ("developer", "developer-button"), ("account", "fxa-toolbar-menu-button"),
         ("extensions", "unified-extensions-button"), ("menu", "PanelUI-button"),
     ].map { CatalogValue.Part($0.0, $0.1) }
-
-    /// What fingerprinting protection LibreWolf asks for when sites may still see light or dark
-    /// mode: every protection but the one that hides it.
-    private static let allButColorScheme = "+AllTargets,-CSSPrefersColorScheme"
 
     /// LibreWolf's own themes, for light mode, dark mode and following macOS.
     private enum Theme {
@@ -83,30 +79,12 @@ extension AppCatalogs {
     // swiftlint:enable no_magic_numbers
 
     /// What LibreWolf hides from sites and clears, from its strict defaults.
-    private static let libreWolfPrivacy = CatalogTable(
-        name: "privacy", about: "What LibreWolf hides from sites and clears.",
-        settings: [
-            CatalogSetting(
-                "fingerprinting",
-                "How LibreWolf hides what makes this Mac stand out to sites: \"resist\" is LibreWolf's strict "
-                    + "default, which also hides dark mode and the time zone; \"protect\" is every other "
-                    + "protection, so sites still see light or dark mode; \"off\" is none.",
-                .choice([
-                    CatalogChoice("resist", [.set(.boolean(true)), .leave, .leave]),
-                    CatalogChoice(
-                        "protect", [.set(.boolean(false)), .set(.boolean(true)), .set(.string(allButColorScheme))]),
-                    CatalogChoice("off", [.set(.boolean(false)), .set(.boolean(false)), .leave]),
-                ]),
-                [
-                    libreWolf("privacy.resistFingerprinting"), libreWolf("privacy.fingerprintingProtection"),
-                    libreWolf("privacy.fingerprintingProtection.overrides"),
-                ]),
-            CatalogSetting(
-                "clear_on_quit",
-                "Whether LibreWolf clears cookies, history and the rest when it quits, as it does by default. "
-                    + "Off keeps the tabs of last time.",
-                .flag, [libreWolf("privacy.sanitize.sanitizeOnShutdown")]),
-        ])
+    private static let libreWolfPrivacy = firefox.privacy(
+        fingerprinting: "How LibreWolf hides what makes this Mac stand out to sites: \"resist\" is LibreWolf's strict "
+            + "default, which also hides dark mode and the time zone; \"protect\" is every other "
+            + "protection, so sites still see light or dark mode; \"off\" is none.",
+        clearOnQuit: "Whether LibreWolf clears cookies, history and the rest when it quits, as it does by default. "
+            + "Off keeps the tabs of last time.")
 
     /// Where LibreWolf shows its tabs.
     private static let libreWolfTabs = CatalogTable(

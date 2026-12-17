@@ -20,6 +20,10 @@ struct FirefoxCatalog: Sendable {
         .file([AppConfig.policiesTable] + path)
     }
 
+    /// What fingerprinting protection the browser asks for when sites may still see light or dark
+    /// mode: every protection but the one that hides it.
+    private static let allButColorScheme = "+AllTargets,-CSSPrefersColorScheme"
+
     /// The languages Firefox's translations know, by their names and the codes Firefox keeps.
     private static let languages = [
         ("arabic", "ar"), ("bulgarian", "bg"), ("catalan", "ca"), ("chinese", "zh"), ("croatian", "hr"),
@@ -70,8 +74,8 @@ struct FirefoxCatalog: Sendable {
             ])
     }
 
-    /// What the browser opens when it starts.
-    var startup: CatalogTable {
+    /// What the browser opens when it starts, then `own`, the startup settings only it takes.
+    func startup(_ own: [CatalogSetting] = []) -> CatalogTable {
         CatalogTable(
             name: "startup", about: "What \(browser.title) opens when it starts.",
             settings: [
@@ -81,6 +85,30 @@ struct FirefoxCatalog: Sendable {
                         .word("last_session", .integer(3)), .word("home_page", .integer(1)),
                         .word("blank_page", .integer(0)),
                     ]), [Self.pref("browser.startup.page")])
+            ] + own)
+    }
+
+    /// What the browser hides from sites and clears. Browsers start from different defaults, so
+    /// each describes its own: `fingerprinting` and `clearOnQuit` are the two settings' texts.
+    func privacy(fingerprinting: String, clearOnQuit: String) -> CatalogTable {
+        CatalogTable(
+            name: "privacy", about: "What \(browser.title) hides from sites and clears.",
+            settings: [
+                CatalogSetting(
+                    "fingerprinting", fingerprinting,
+                    .choice([
+                        CatalogChoice("resist", [.set(.boolean(true)), .leave, .leave]),
+                        CatalogChoice(
+                            "protect",
+                            [.set(.boolean(false)), .set(.boolean(true)), .set(.string(Self.allButColorScheme))]),
+                        CatalogChoice("off", [.set(.boolean(false)), .set(.boolean(false)), .leave]),
+                    ]),
+                    [
+                        Self.pref("privacy.resistFingerprinting"), Self.pref("privacy.fingerprintingProtection"),
+                        Self.pref("privacy.fingerprintingProtection.overrides"),
+                    ]),
+                CatalogSetting(
+                    "clear_on_quit", clearOnQuit, .flag, [Self.pref("privacy.sanitize.sanitizeOnShutdown")]),
             ])
     }
 

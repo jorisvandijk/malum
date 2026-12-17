@@ -77,6 +77,7 @@ enum AppConfigs {
             ],
             extensions: .vscodium,
             catalog: AppCatalogs.vscodium),
+        FirefoxBrowser.zen.config(AppCatalogs.zen),
         AppConfig(
             name: "zsh",
             files: [

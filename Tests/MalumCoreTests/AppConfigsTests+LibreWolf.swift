@@ -148,6 +148,7 @@ extension AppConfigsTests {
                 "<key>install_url</key><string>https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi</string>"
             ))
         #expect(plist.contains("<key>installation_mode</key><string>force_installed</string>"))
+        #expect(plist.contains("<key>default_area</key><string>menupanel</string>"))
     }
 
     @Test func libreWolfToolbarPutsTheExtensionsButtonsInTheirMenu() throws {
