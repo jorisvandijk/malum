@@ -377,6 +377,8 @@ Changing a setting in VSCodium changes `settings.json`, so the next run overwrit
 
 Malum writes Zen's `profiles.ini` and the profile's `compatibility.ini` only when they're missing, as it does for LibreWolf. Zen that has already run keeps the profile it made: remove `~/Library/Application Support/Zen` while Zen is closed, and the next run gives it Malum's.
 
+Zen keeps where links from other apps open in a file Malum doesn't write. By default they open in Little Zen; to open them in a tab instead, turn off Settings, Links, Little Zen, "Links from other apps open in Little Zen" once. It stays in the profile.
+
 ### zsh
 
 `apps/zsh.toml` writes zsh's startup files: `~/.zshenv`, `~/.zprofile`, `~/.zshrc` and zsh-abbr's `~/.config/zsh-abbr/user-abbreviations`. New shells pick up changes; open ones keep what they started with. Malum doesn't change your login shell and installs no plugins: list them in `packages.toml` (`zsh-autosuggestions`, `zsh-syntax-highlighting`, `olets/tap/zsh-abbr`, `fzf`, `zoxide`).
