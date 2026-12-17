@@ -13,7 +13,7 @@ extension AppCatalogs {
 
     /// `apps/librewolf.toml`.
     static let libreWolf = firefox.catalog([
-        libreWolfAppearance, firefox.window, firefox.startup(), libreWolfPrivacy, firefox.extensions,
+        libreWolfAppearance, firefox.window(), firefox.startup(), libreWolfPrivacy, firefox.extensions,
         libreWolfTabs, libreWolfSidebar, libreWolfToolbar, firefox.bookmarksToolbar, firefox.addressBar,
         firefox.search, firefox.translations, firefox.navigation, firefox.video, firefox.websites,
         firefox.uBlockOrigin, firefox.css,

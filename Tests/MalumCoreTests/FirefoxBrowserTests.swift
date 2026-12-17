@@ -7,7 +7,7 @@ struct FirefoxBrowserTests {
     private static let browser = FirefoxBrowser(
         name: "testfox", title: "Testfox", app: "Testfox.app", bundleID: "org.example.testfox", folder: "Testfox")
     private static let firefox = FirefoxCatalog(browser)
-    private static let config = browser.config(firefox.catalog([firefox.window, firefox.extensions, firefox.css]))
+    private static let config = browser.config(firefox.catalog([firefox.window(), firefox.extensions, firefox.css]))
 
     /// What `text` makes of the browser: its files and its policies.
     private func read(_ text: String) throws -> AppSettings {

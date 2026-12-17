@@ -86,4 +86,11 @@ extension AppConfigsTests {
         #expect(!read.userJS.contains("sidebar."))
         #expect(!read.userJS.contains("browser.uiCustomization.state"))
     }
+
+    @Test func zenLastTabSettingWritesZensOwnSwitchToo() throws {
+        let read = try zenRead("[window]\nclose_with_last_tab = false\n")
+        #expect(read.problems.isEmpty)
+        #expect(read.userJS.contains(#"user_pref("browser.tabs.closeWindowWithLastTab", false);"#))
+        #expect(read.userJS.contains(#"user_pref("zen.tabs.close-window-with-empty", false);"#))
+    }
 }
