@@ -56,13 +56,19 @@ struct FirefoxCatalog: Sendable {
     // Firefox keeps these choices as numbers; each word names the number it writes.
 
     /// Closing and quitting the browser.
-    var window: CatalogTable {
-        CatalogTable(
+    /// `lastTab` names the browser's own preferences that also decide whether closing the last tab
+    /// closes its window, which the setting writes as well.
+    func window(lastTab: [String] = []) -> CatalogTable {
+        let lastTabPrefs = ["browser.tabs.closeWindowWithLastTab"] + lastTab
+        return CatalogTable(
             name: "window", about: "Closing and quitting \(browser.title).",
             settings: [
                 CatalogSetting(
-                    "close_with_last_tab", "Whether closing the last tab closes its window.", .flag,
-                    [Self.pref("browser.tabs.closeWindowWithLastTab")]),
+                    "close_with_last_tab", "Whether closing the last tab closes its window.",
+                    .combinedFlag(
+                        on: lastTabPrefs.map { _ in .set(.boolean(true)) },
+                        off: lastTabPrefs.map { _ in .set(.boolean(false)) }),
+                    lastTabPrefs.map(Self.pref)),
                 CatalogSetting(
                     "quit_shortcut",
                     "What cmd+q does: quits at once, asks first, or nothing.",

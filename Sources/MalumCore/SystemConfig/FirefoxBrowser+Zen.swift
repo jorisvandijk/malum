@@ -12,7 +12,7 @@ extension AppCatalogs {
 
     /// `apps/zen.toml`.
     static let zen = firefox.catalog([
-        zenAppearance, firefox.window, firefox.startup([zenSplash]), zenPrivacy, firefox.extensions, zenLayout,
+        zenAppearance, zenWindow, firefox.startup([zenSplash]), zenPrivacy, firefox.extensions, zenLayout,
         zenCompactMode, firefox.bookmarksToolbar, firefox.addressBar, firefox.search, firefox.translations,
         firefox.navigation, firefox.video, firefox.websites, firefox.uBlockOrigin, firefox.css,
     ])
@@ -70,6 +70,9 @@ extension AppCatalogs {
                 "show_on_hover", "Whether pointing at the edge of the window shows the hidden sidebar.", .flag,
                 [zen("zen.view.compact.show-sidebar-and-toolbar-on-hover")]),
         ])
+
+    /// Closing and quitting Zen, which has its own switch for closing the window with the last tab.
+    private static let zenWindow = firefox.window(lastTab: ["zen.tabs.close-window-with-empty"])
 
     /// Whether Zen shows its splash screen when it starts.
     private static let zenSplash = CatalogSetting(

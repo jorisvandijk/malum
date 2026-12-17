@@ -30,7 +30,7 @@ Closing and quitting Zen.
 Whether closing the last tab closes its window.
 
 - Value: true or false
-- Writes: `$HOME/Library/Application Support/Zen/Profiles/default/user.js` `browser.tabs.closeWindowWithLastTab`
+- Writes: `$HOME/Library/Application Support/Zen/Profiles/default/user.js` `browser.tabs.closeWindowWithLastTab`, `$HOME/Library/Application Support/Zen/Profiles/default/user.js` `zen.tabs.close-window-with-empty`
 
 ### `quit_shortcut`
 
