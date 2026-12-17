@@ -56,6 +56,8 @@ enum FirefoxPolicies {
     }
     /// What the policy keeps an add-on installed with.
     private static let forceInstalled = "force_installed"
+    /// Where the policy puts an add-on's button: in the extensions menu, not on the toolbar.
+    private static let extensionsMenu = "menupanel"
     /// How uBlock Origin marks a line of its filters as a comment.
     private static let filterComment = "! "
     /// What a search address holds for what's searched.
@@ -122,13 +124,14 @@ enum FirefoxPolicies {
         }
     }
 
-    /// What the policy installs for `addons`, by ID.
+    /// What the policy installs for `addons`, by ID, each with its button in the extensions menu.
     private static func installs(_ addons: [Addon]) -> ConfigTable {
         var installs: ConfigTable = [:]
         for addon in addons {
             installs[addon.id] = .table([
                 "installation_mode": .string(forceInstalled),
                 "install_url": .string(addonDownload(addon.name)),
+                "default_area": .string(extensionsMenu),
             ])
         }
         return installs
