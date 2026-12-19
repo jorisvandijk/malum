@@ -47,14 +47,14 @@ public enum AppDocs {
     /// `app`'s files by the file's path and the key.
     private static func place(_ target: CatalogSetting.Target, in app: AppConfig) -> String {
         let path: [String]
-        let keyPerShortcut: ConfigValue?
+        let keyPer: (value: ConfigValue, per: String)?
         switch target {
         case .preference:
             return CatalogDocs.preference(target)
         case .file(let keys):
-            (path, keyPerShortcut) = (keys, nil)
-        case .fileKeys(let table, let value):
-            (path, keyPerShortcut) = (table, value)
+            (path, keyPer) = (keys, nil)
+        case .fileKeys(let table, let value, let per):
+            (path, keyPer) = (table, (value, per))
         }
         guard let table = path.first else { return "" }
         if table == AppConfig.policiesTable, let policies = app.policies {
@@ -69,7 +69,7 @@ public enum AppDocs {
             if name != nil { inner = Array(inner.dropFirst()) }
         }
         let key = inner.isEmpty ? [] : ["`\(inner.joined(separator: "."))`"]
-        guard let keyPerShortcut else { return (places + key).joined(separator: " ") }
-        return (places + key).joined(separator: " ") + ", a key per shortcut, set to `\(keyPerShortcut.toml)`"
+        guard let keyPer else { return (places + key).joined(separator: " ") }
+        return (places + key).joined(separator: " ") + ", a key per \(keyPer.per), set to `\(keyPer.value.toml)`"
     }
 }

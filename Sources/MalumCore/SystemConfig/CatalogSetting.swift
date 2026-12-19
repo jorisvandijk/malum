@@ -22,8 +22,8 @@ struct CatalogSetting: Sendable {
         case file([String])
         /// Keys in one of the app's files, one per item the setting writes, each set to `value`,
         /// in the table at `table`, such as micro's `["bindings"]` with `lua:comment.comment` for
-        /// each shortcut of an action.
-        case fileKeys(table: [String], value: ConfigValue)
+        /// each shortcut of an action. `per` names an item in the docs, such as `shortcut`.
+        case fileKeys(table: [String], value: ConfigValue, per: String = "shortcut")
     }
 
     /// The setting's name in its table, such as `natural_scrolling`.

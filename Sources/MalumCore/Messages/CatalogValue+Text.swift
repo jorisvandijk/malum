@@ -90,6 +90,8 @@ extension CatalogList: CustomStringConvertible {
             "a list of apps' bundle IDs, such as \"net.librewolf.librewolf\""
         case .names:
             "a list of names, each not empty, not starting with a dot and without /, such as \"Documents\""
+        case .languages:
+            "a list of languages, each " + CatalogValue.oneOf(Self.formattedLanguages)
         }
     }
 }

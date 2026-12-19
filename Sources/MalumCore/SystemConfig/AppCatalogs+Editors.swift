@@ -51,7 +51,21 @@ extension AppCatalogs {
                             .word("off", .string("off")), .word("after_delay", .string("afterDelay")),
                             .word("on_focus_change", .string("onFocusChange")),
                             .word("on_window_change", .string("onWindowChange")),
-                        ]), [vscodium("files.autoSave")])
+                        ]), [vscodium("files.autoSave")]),
+                    CatalogSetting(
+                        "wrap_lines", "Whether a line longer than the window wraps, at a word, or runs on.",
+                        .choice([.word("never", .string("off")), .word("at_words", .string("on"))]),
+                        [vscodium("editor.wordWrap")]),
+                    CatalogSetting(
+                        "format_on_save",
+                        "The languages the editor formats and indents when it saves a file, with the formatters "
+                            + "VSCodium has built in. Other languages are saved as they are.",
+                        .list(.languages),
+                        [
+                            .fileKeys(
+                                table: ["settings"], value: .table(["editor.formatOnSave": .boolean(true)]),
+                                per: "language")
+                        ]),
                 ]),
             CatalogTable(
                 name: "updates", about: "Whether VSCodium and its extensions look for new versions.",
@@ -83,6 +97,15 @@ extension AppCatalogs {
                     CatalogSetting(
                         "hide_onboarding", "Whether the extension skips the welcome screen it shows at first.",
                         .flag, [vscodium("claudeCode.hideOnboarding")])
+                ]),
+            CatalogTable(
+                name: "html", about: "Writing HTML and CSS.",
+                settings: [
+                    CatalogSetting(
+                        "expand_abbreviations_on_tab",
+                        "Whether Tab turns an Emmet abbreviation, such as ul>li*3 or div.card, into the full HTML "
+                            + "or CSS. VSCodium suggests them as you type either way.",
+                        .flag, [vscodium("emmet.triggerExpansionOnTab")])
                 ]),
         ])
 
