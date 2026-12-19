@@ -59,7 +59,8 @@ extension AppCatalogs {
                     CatalogSetting(
                         "format_on_save",
                         "The languages the editor formats and indents when it saves a file, with the formatters "
-                            + "VSCodium has built in. Other languages are saved as they are.",
+                            + "VSCodium has built in. PHP needs the bmewburn.vscode-intelephense-client extension in "
+                            + "`[extensions]`. Other languages are saved as they are.",
                         .list(.languages),
                         [
                             .fileKeys(

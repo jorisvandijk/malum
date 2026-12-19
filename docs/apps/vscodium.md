@@ -60,9 +60,9 @@ Whether a line longer than the window wraps, at a word, or runs on.
 
 ### `format_on_save`
 
-The languages the editor formats and indents when it saves a file, with the formatters VSCodium has built in. Other languages are saved as they are.
+The languages the editor formats and indents when it saves a file, with the formatters VSCodium has built in. PHP needs the bmewburn.vscode-intelephense-client extension in `[extensions]`. Other languages are saved as they are.
 
-- Value: a list of languages, each "html", "css", "scss", "less", "javascript", "typescript" or "json"
+- Value: a list of languages, each "html", "css", "scss", "less", "javascript", "typescript", "json" or "php"
 - Writes: `$HOME/Library/Application Support/VSCodium/User/settings.json`, a key per language, set to `{ "editor.formatOnSave" = true }`
 
 ## `[updates]`

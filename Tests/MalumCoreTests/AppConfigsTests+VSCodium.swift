@@ -91,7 +91,7 @@ extension AppConfigsTests {
                     .error,
                     MessageText(
                         "editor.format_on_save should be a list of languages, each \"html\", \"css\", \"scss\", "
-                            + "\"less\", \"javascript\", \"typescript\" or \"json\""))
+                            + "\"less\", \"javascript\", \"typescript\", \"json\" or \"php\""))
             ])
     }
 

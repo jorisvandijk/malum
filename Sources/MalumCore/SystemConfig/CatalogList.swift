@@ -14,11 +14,12 @@ enum CatalogList: Equatable, Sendable {
     case apps
     /// Names of files or folders, such as apps in `/Applications` without `.app`.
     case names
-    /// Languages VSCodium formats on its own, by the IDs in `formattedLanguages`.
+    /// Languages VSCodium can format, by the IDs in `formattedLanguages`.
     case languages
 
-    /// The languages `languages` takes: the ones VSCodium has a formatter for without extensions.
-    static let formattedLanguages = ["html", "css", "scss", "less", "javascript", "typescript", "json"]
+    /// The languages `languages` takes: the ones VSCodium has a formatter for built in, and PHP,
+    /// which the Intelephense extension formats.
+    static let formattedLanguages = ["html", "css", "scss", "less", "javascript", "typescript", "json", "php"]
 
     /// A keyboard layout's ID and the name macOS keeps it under, by the word `macos.toml` uses.
     struct Layout: Sendable {
