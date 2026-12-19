@@ -14,6 +14,11 @@ enum CatalogList: Equatable, Sendable {
     case apps
     /// Names of files or folders, such as apps in `/Applications` without `.app`.
     case names
+    /// Languages VSCodium formats on its own, by the IDs in `formattedLanguages`.
+    case languages
+
+    /// The languages `languages` takes: the ones VSCodium has a formatter for without extensions.
+    static let formattedLanguages = ["html", "css", "scss", "less", "javascript", "typescript", "json"]
 
     /// A keyboard layout's ID and the name macOS keeps it under, by the word `macos.toml` uses.
     struct Layout: Sendable {
@@ -94,6 +99,9 @@ enum CatalogList: Equatable, Sendable {
             AppBundle.isBundleID(item) ? .string(item) : nil
         case .names:
             Paths.isPlainName(item) ? .string(item) : nil
+        case .languages:
+            // VSCodium keeps a language's own settings under its ID in brackets, such as `[html]`.
+            Self.formattedLanguages.contains(item) ? .string("[\(item)]") : nil
         }
     }
 

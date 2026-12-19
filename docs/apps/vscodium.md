@@ -51,6 +51,20 @@ When the editor saves a changed file by itself: after a short delay, when it los
 - Value: "off", "after_delay", "on_focus_change" or "on_window_change"
 - Writes: `$HOME/Library/Application Support/VSCodium/User/settings.json` `files.autoSave`
 
+### `wrap_lines`
+
+Whether a line longer than the window wraps, at a word, or runs on.
+
+- Value: "never" or "at_words"
+- Writes: `$HOME/Library/Application Support/VSCodium/User/settings.json` `editor.wordWrap`
+
+### `format_on_save`
+
+The languages the editor formats and indents when it saves a file, with the formatters VSCodium has built in. Other languages are saved as they are.
+
+- Value: a list of languages, each "html", "css", "scss", "less", "javascript", "typescript" or "json"
+- Writes: `$HOME/Library/Application Support/VSCodium/User/settings.json`, a key per language, set to `{ "editor.formatOnSave" = true }`
+
 ## `[updates]`
 
 Whether VSCodium and its extensions look for new versions.
@@ -97,3 +111,14 @@ Whether the extension skips the welcome screen it shows at first.
 
 - Value: true or false
 - Writes: `$HOME/Library/Application Support/VSCodium/User/settings.json` `claudeCode.hideOnboarding`
+
+## `[html]`
+
+Writing HTML and CSS.
+
+### `expand_abbreviations_on_tab`
+
+Whether Tab turns an Emmet abbreviation, such as ul>li*3 or div.card, into the full HTML or CSS. VSCodium suggests them as you type either way.
+
+- Value: true or false
+- Writes: `$HOME/Library/Application Support/VSCodium/User/settings.json` `emmet.triggerExpansionOnTab`

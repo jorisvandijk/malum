@@ -59,6 +59,42 @@ extension AppConfigsTests {
                     "{\n    \"claudeCode.hideOnboarding\": true\n}\n"))
     }
 
+    @Test func vscodiumWritesWrappingFormattingAndAbbreviations() throws {
+        let config = try #require(AppConfigs.app(named: "vscodium"))
+        var reader = try TableReader(
+            """
+            [editor]
+            wrap_lines = "at_words"
+            format_on_save = ["html", "css"]
+
+            [html]
+            expand_abbreviations_on_tab = true
+            """, file: "apps/vscodium.toml")
+        let read = config.read(&reader, home: "/Users/test")
+        #expect(reader.problems.isEmpty)
+        #expect(
+            read.files.first
+                == AppFile(
+                    "Library/Application Support/VSCodium/User/settings.json",
+                    "{\n    \"[css]\": {\"editor.formatOnSave\": true},\n"
+                        + "    \"[html]\": {\"editor.formatOnSave\": true},\n"
+                        + "    \"editor.wordWrap\": \"on\",\n    \"emmet.triggerExpansionOnTab\": true\n}\n"))
+    }
+
+    @Test func vscodiumFormatsOnlyLanguagesItKnows() throws {
+        let config = try #require(AppConfigs.app(named: "vscodium"))
+        var reader = try TableReader("[editor]\nformat_on_save = [\"html\", \"swift\"]\n", file: "apps/vscodium.toml")
+        _ = config.read(&reader, home: "/Users/test")
+        #expect(
+            reader.problems.map { Message($0.level, $0.text) } == [
+                Message(
+                    .error,
+                    MessageText(
+                        "editor.format_on_save should be a list of languages, each \"html\", \"css\", \"scss\", "
+                            + "\"less\", \"javascript\", \"typescript\" or \"json\""))
+            ])
+    }
+
     @Test func vscodiumTakesNoRawSettings() throws {
         let config = try #require(AppConfigs.app(named: "vscodium"))
         var reader = try TableReader(
