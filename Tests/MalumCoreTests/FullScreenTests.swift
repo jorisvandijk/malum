@@ -190,4 +190,91 @@ struct FullScreenTests {
         #expect(module.motionChange == nil)
         #expect(runner.commands.isEmpty)
     }
+
+    @Test func offTurnsReduceMotionOff() async throws {
+        let runner = FakeRunner { command in
+            command.arguments.contains("export")
+                ? CommandResult(status: 0, output: Self.exported(reduceMotion: true)) : CommandResult(status: 0)
+        }
+        let module = module(runner: runner)
+        module.apply(fullScreenOff)
+        try await module.start()
+        await module.motionChange?.value
+        let write = runner.commands.map(\.arguments).first { $0.contains("write") }
+        #expect(write?.last?.contains("<false/>") == true)
+        #expect(runner.commands.last?.arguments == ["Dock"])
+    }
+
+    @Test func refusedWriteIsTriedAgainWithTheNextSettings() async throws {
+        let runner = FakeRunner { _ in CommandResult(status: 1) }
+        let module = module(runner: runner)
+        module.apply(fullScreenOn)
+        try await module.start()
+        await module.motionChange?.value
+        module.apply(fullScreenOn)
+        await module.motionChange?.value
+        #expect(runner.commands.count == 4)
+    }
+
+    @Test func dockThatDoesntRestartStillCountsAsSet() async throws {
+        let runner = FakeRunner { command in
+            command.arguments == ["Dock"]
+                ? CommandResult(status: 1, errors: "Operation not permitted") : CommandResult(status: 0)
+        }
+        let module = module(runner: runner)
+        module.apply(fullScreenOn)
+        try await module.start()
+        await module.motionChange?.value
+        module.apply(fullScreenOn)
+        await module.motionChange?.value
+        #expect(runner.commands.count == 3)
+    }
+
+    @Test func leftOutAfterOnLeavesTheWindowsInFullScreen() async throws {
+        let window = window(of: kitty.pid)
+        watcher.apps = [kitty]
+        let module = module()
+        module.apply(fullScreenOn)
+        try await module.start()
+        module.apply([:])
+        #expect(window.fullScreenAsks == [true])
+    }
+
+    @Test func floatingAndMinimisedWindowsDontCount() async throws {
+        let main = window(of: kitty.pid)
+        let dialog = window(of: kitty.pid)
+        dialog.facts = WindowFacts(role: "AXWindow", subrole: "AXDialog", title: "Settings")
+        let minimised = window(of: kitty.pid)
+        minimised.isMinimized = true
+        watcher.apps = [kitty]
+        let module = module()
+        module.apply(fullScreenOn)
+        try await module.start()
+        #expect(main.fullScreenAsks == [true])
+        #expect(dialog.fullScreenAsks.isEmpty)
+        #expect(minimised.fullScreenAsks.isEmpty)
+    }
+
+    @Test func appsOutOfFullScreenAreStillHidden() async throws {
+        _ = window(of: finder.pid)
+        _ = window(of: finder.pid)
+        apps.running = [kitty.bundleID ?? "": kitty, finder.bundleID ?? "": finder]
+        watcher.apps = [finder]
+        let module = module()
+        module.apply(fullScreenOn)
+        try await module.start()
+        watcher.send(.activated(kitty))
+        #expect(apps.calls == ["hide Finder"])
+    }
+
+    @Test func fullScreenAppsAreHiddenWhenTheSettingIsOff() async throws {
+        let window = window(of: finder.pid)
+        window.facts.isFullScreen = true
+        apps.running = [kitty.bundleID ?? "": kitty, finder.bundleID ?? "": finder]
+        watcher.apps = [finder]
+        let module = module()
+        try await module.start()
+        watcher.send(.activated(kitty))
+        #expect(apps.calls == ["hide Finder"])
+    }
 }

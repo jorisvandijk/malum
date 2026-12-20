@@ -247,11 +247,17 @@ final class WindowManagerModule: Module {
         }
     }
 
-    /// Turns Reduce motion on or off with `full_screen`, when it's set and changed since last time.
+    /// Turns Reduce motion on or off with `full_screen`, when it's set and changed since last time,
+    /// after any change still running. A refused change is tried again with the next settings.
     private func matchMotion() {
         guard isStarted, let wanted = config.fullScreen, wanted != motionSet else { return }
         motionSet = wanted
-        motionChange = Task { [motion, log] in await motion.set(wanted, log: log) }
+        let previous = motionChange
+        motionChange = Task { [weak self, motion, log] in
+            await previous?.value
+            guard await !motion.set(wanted, log: log), self?.motionSet == wanted else { return }
+            self?.motionSet = nil
+        }
     }
 
     /// Lays the windows out again once a burst of changes to the screens has passed.

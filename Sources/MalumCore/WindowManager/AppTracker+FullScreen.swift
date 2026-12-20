@@ -29,9 +29,10 @@ extension AppTracker {
         return true
     }
 
-    /// Takes the windows it put in full screen out again when the settings stop asking for it.
+    /// Takes the windows it put in full screen out again when the setting goes off. Left out, they
+    /// stay as they are.
     func settingsChanged(from old: WindowManagerConfig) {
-        guard old.fillsFullScreen, !config.fillsFullScreen else { return }
+        guard old.fillsFullScreen, config.fullScreen == false else { return }
         for tracked in windows where tracked.madeFullScreen && tracked.window.facts.isFullScreen {
             setFullScreen(tracked, false)
         }
