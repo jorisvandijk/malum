@@ -83,6 +83,20 @@ The window in front follows the focus, so cmd+\` or the Window menu also changes
 
 Malum fills the screen with the menu bar. Other screens are left alone. When a display is plugged in, unplugged or rearranged, and when the Mac wakes, the windows are laid out again on the screen that has the menu bar then.
 
+### Full screen
+
+With `full_screen = true` in `[windows]`, an app's window goes in macOS's own full screen, in a Space of its own, without the light border, the title bar or its buttons. Malum also turns on Reduce motion (Accessibility, Display), so switching between apps fades instead of sliding. macOS has no way to make the switch instant or shorter.
+
+- An app with one window is in full screen. When it opens a second window that doesn't float, both leave full screen and share the screen as above. Back at one window, it goes in full screen again.
+- Floating windows stay as they are: an app's dialogs and panels show over its full-screen window.
+- An app in full screen isn't hidden when another comes to the front, since hiding it would make macOS leave its Space for the desktop.
+- Turning Reduce motion on or off restarts the Dock process, which draws the switch between Spaces and reads the setting only when it starts. The Dock itself stays hidden.
+- `full_screen = false` takes the windows Malum put in full screen out again and turns Reduce motion off. Left out, Malum leaves both alone.
+
+Writing Reduce motion needs Full Disk Access for Malum itself, not only for the terminal the [system config](system-config.md) runs in. Without it the menu shows a warning: add Malum under System Settings, Privacy & Security, Full Disk Access, and restart it.
+
+macOS shows Malum only the windows on the Space in view, so a window in full screen on its own Space still counts as long as it answers. That way a second window opened on the desktop takes both out of full screen.
+
 ## Hiding and minimising
 
 A hidden app or a minimised window would leave a gap, so the window manager swallows cmd+H (hide), cmd+M (minimise) and cmd+option+M (minimise all) unless `allow_hide_minimize` in `[windows]` is on, which it isn't by default. The keys are caught by the [keyboard](keyboard.md) module, so they only work this way while it's on too. A shortcut in `keyboard.toml` on one of these keys is a config error, since the window manager has them.
@@ -138,5 +152,6 @@ split_step_percent = 5
 - `frame`: `"visible"` fills the screen below the menu bar and outside the Dock, and `"full"` fills the whole screen.
 - `allow_hide_minimize`: lets cmd+H, cmd+M and cmd+option+M hide an app or minimise a window.
 - `split_step_percent`: how far the split keys move a border, in percent of the area, a whole number from 1 to 25. Anything else is a config error at its line.
+- `full_screen`: puts lone windows in macOS's full screen, with Reduce motion on. See [full screen](#full-screen).
 
 Every key is optional, and the values above are the defaults. The [window_manager.toml reference](window-manager-settings.md) lists them all, with `[floating_windows]`.

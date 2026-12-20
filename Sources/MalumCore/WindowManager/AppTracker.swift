@@ -28,22 +28,23 @@ final class AppTracker {
     /// The app.
     let app: RunningApp
     /// Its windows, through Accessibility.
-    private let watched: any WatchedApp
+    let watched: any WatchedApp
     /// Tells whether the pointer's button is held.
     private let access: any WindowAccess
     /// Runs the later looks.
-    private let scheduler: any WindowScheduler
+    let scheduler: any WindowScheduler
     /// The window manager's log.
-    private let log: Log
-    /// The settings, for the float rules.
-    var config = WindowManagerConfig()
+    let log: Log
+    /// The settings, for the float rules and full screen.
+    var config = WindowManagerConfig() { didSet { settingsChanged(from: oldValue) } }
     /// The area windows fill, in Accessibility's coordinates, or nil when there's no screen.
     var area: CGRect?
-    /// How the area is shared out between the managed windows. The module keeps it per app while
-    /// the app isn't running.
+    /// How the area is shared out between the managed windows; the module keeps it while it's shut.
     var split = Split()
     /// The windows it knows, oldest first, since the order decides which one gets the left half.
-    private var windows: [TrackedWindow] = []
+    private(set) var windows: [TrackedWindow] = []
+    /// Why the windows couldn't be read last time, or nil when they could.
+    var unread: WindowsUnread?
     /// How many looks again were taken for windows that weren't ready.
     private var readyTriesTaken = 0
     /// Whether a look again is waiting.
@@ -91,12 +92,11 @@ final class AppTracker {
     }
 
     /// Reads the app's windows again: forgets closed ones, sorts out new ones and puts the managed
-    /// ones in place. A hidden app is left until it comes back, since its windows can say the wrong
-    /// kind while hidden, and nobody sees them anyway.
+    /// ones in place, unless `readableWindows` gives none.
     func reconcile() {
-        guard !watched.isHidden, let current = watched.windows() else { return }
+        guard let current = readableWindows() else { return }
         let before = managedInView
-        windows.removeAll { known in !current.contains { $0.isSame(as: known.window) } }
+        windows.removeAll { known in !current.contains { $0.isSame(as: known.window) } && !isOnOwnSpace(known) }
         stack.keep(windows.map(ObjectIdentifier.init))
         for window in current where !windows.contains(where: { $0.window.isSame(as: window) }) {
             windows.append(TrackedWindow(window))
@@ -190,10 +190,11 @@ final class AppTracker {
         watched.stop()
     }
 
-    /// Puts every managed window that's in view in its slot, unless it's already there.
+    /// Puts every managed window in view in its slot unless it's there, or a lone one in full screen.
     func layout() {
         guard let area else { return }
         let managed = managedInView
+        guard !showsFullScreen(managed) else { return }
         for (tracked, slot) in zip(managed, slots(count: managed.count, in: area)) {
             guard tracked.slot == slot, let settled = tracked.settled else {
                 tracked.snaps = []
@@ -206,7 +207,7 @@ final class AppTracker {
     }
 
     /// The managed windows that aren't minimised, oldest first: the ones that get a slot.
-    private var managedInView: [TrackedWindow] {
+    var managedInView: [TrackedWindow] {
         windows.filter { $0.kind == .managed && !$0.window.isMinimized }
     }
 
@@ -223,7 +224,8 @@ final class AppTracker {
     private func classify(_ tracked: TrackedWindow) {
         guard tracked.kind != .float(.toggled) else { return }
         let facts = tracked.window.facts
-        let kind = WindowLayout.classify(facts, app: app.bundleID, floats: config.floats)
+        let kind = WindowLayout.classify(
+            facts, app: app.bundleID, floats: config.floats, fullScreen: config.fillsFullScreen)
         guard kind != tracked.kind, kind != .notReady || tracked.kind == .notReady else { return }
         tracked.kind = kind
         tracked.forgetPlace()

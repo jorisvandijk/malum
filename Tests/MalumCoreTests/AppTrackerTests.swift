@@ -47,6 +47,19 @@ struct AppTrackerTests {
         #expect(second.frame == slots.last)
     }
 
+    @Test func appThatDoesntListItsWindowsSaysSoOnce() {
+        watched.current = nil
+        let tracker = tracker()
+        tracker.reconcile()
+        tracker.reconcile()
+        #expect(writer.entries.map(\.text) == [Message.windowsUnread(of: "kitty", .unlisted).text])
+        watched.current = [FakeAppWindow()]
+        tracker.reconcile()
+        watched.current = nil
+        tracker.reconcile()
+        #expect(writer.entries.filter { $0.text == Message.windowsUnread(of: "kitty", .unlisted).text }.count == 2)
+    }
+
     @Test func closedWindowLeavesTheAreaToTheOther() {
         let first = FakeAppWindow()
         let second = FakeAppWindow()
