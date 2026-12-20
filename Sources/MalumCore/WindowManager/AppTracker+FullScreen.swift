@@ -13,6 +13,15 @@ extension AppTracker {
         config.fillsFullScreen && windows.contains { $0.window.facts.isFullScreen }
     }
 
+    /// Whether `tracked`, missing from the app's window list, is in full screen on a Space of its
+    /// own: macOS lists only the windows on the Space in view, so it's still there and still counts.
+    /// One just asked in counts too, while it moves to its Space. A closed one answers nothing.
+    func isOnOwnSpace(_ tracked: TrackedWindow) -> Bool {
+        guard config.fillsFullScreen else { return false }
+        let facts = tracked.window.facts
+        return facts.isFullScreen || (tracked.madeFullScreen && facts.role != nil)
+    }
+
     /// Whether `managed` is one window that goes in full screen, which is then put there. With more
     /// than one, those in full screen are taken out, so they can share the area.
     func showsFullScreen(_ managed: [TrackedWindow]) -> Bool {

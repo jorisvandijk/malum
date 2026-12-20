@@ -278,3 +278,41 @@ struct FullScreenTests {
         #expect(apps.calls == ["hide Finder"])
     }
 }
+
+// Windows on Spaces of their own, and what a refused Reduce motion says.
+extension FullScreenTests {
+    @Test func windowOnItsOwnSpaceStillCountsForASecondOne() async throws {
+        let first = window(of: kitty.pid)
+        watcher.apps = [kitty]
+        let module = module()
+        module.apply(fullScreenOn)
+        try await module.start()
+        // macOS lists only the windows on the Space in view, and the first has a Space of its own.
+        let second = FakeAppWindow()
+        access.apps[kitty.pid]?.current = [second]
+        await module.resume()
+        #expect(first.fullScreenAsks == [true, false])
+        #expect(second.fullScreenAsks.isEmpty)
+    }
+
+    @Test func closedFullScreenWindowIsForgotten() async throws {
+        let first = window(of: kitty.pid)
+        watcher.apps = [kitty]
+        let module = module()
+        module.apply(fullScreenOn)
+        try await module.start()
+        first.facts = WindowFacts(role: nil, subrole: nil, title: nil)
+        let second = FakeAppWindow()
+        access.apps[kitty.pid]?.current = [second]
+        await module.resume()
+        #expect(first.fullScreenAsks == [true])
+        #expect(second.fullScreenAsks == [true])
+    }
+
+    @Test func refusedWriteSaysToGiveFullDiskAccess() {
+        let refused = Message.couldntSetReduceMotion(isOn: true, "defaults[1:2] Could not write domain x; exiting")
+        let other = Message.couldntSetReduceMotion(isOn: true, "something else")
+        #expect(refused.description.contains("Full Disk Access"))
+        #expect(!other.description.contains("Full Disk Access"))
+    }
+}

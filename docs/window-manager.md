@@ -93,7 +93,9 @@ With `full_screen = true` in `[windows]`, an app's window goes in macOS's own fu
 - Turning Reduce motion on or off restarts the Dock process, which draws the switch between Spaces and reads the setting only when it starts. The Dock itself stays hidden.
 - `full_screen = false` takes the windows Malum put in full screen out again and turns Reduce motion off. Left out, Malum leaves both alone.
 
-Writing Reduce motion needs Full Disk Access, which Malum has for the [system config](system-config.md).
+Writing Reduce motion needs Full Disk Access for Malum itself, not only for the terminal the [system config](system-config.md) runs in. Without it the menu shows a warning: add Malum under System Settings, Privacy & Security, Full Disk Access, and restart it.
+
+macOS shows Malum only the windows on the Space in view, so a window in full screen on its own Space still counts as long as it answers. That way a second window opened on the desktop takes both out of full screen.
 
 ## Hiding and minimising
 
