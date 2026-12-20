@@ -35,6 +35,17 @@ final class FakeAppWindow: AppWindow {
         raises += 1
     }
 
+    /// Goes in and out of full screen at once, unless `ignoresFullScreen`.
+    var ignoresFullScreen = false
+    /// Every full screen change it was asked for, in order.
+    private(set) var fullScreenAsks: [Bool] = []
+
+    func setFullScreen(_ isOn: Bool) {
+        fullScreenAsks.append(isOn)
+        guard !ignoresFullScreen else { return }
+        facts.isFullScreen = isOn
+    }
+
     func isSame(as other: any AppWindow) -> Bool {
         other === self
     }

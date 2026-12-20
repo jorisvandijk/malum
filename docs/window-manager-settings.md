@@ -26,6 +26,12 @@ How far `split_left`, `split_right`, `split_taller` and `split_shorter` move a b
 
 - Value: a whole number from 1 to 25
 
+### `full_screen`
+
+Puts each app's window in macOS's full screen while the app has one window, and turns on Reduce motion, so switching between them fades instead of sliding. An app with a second window leaves full screen and its windows fill the screen together. Off takes the windows Malum put in full screen out again and turns Reduce motion off. Left out, Malum leaves full screen and Reduce motion alone.
+
+- Value: true or false
+
 ## `[floating_windows.<name>]`
 
 Windows the window manager leaves alone.

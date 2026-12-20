@@ -38,7 +38,7 @@ struct WindowManagerModuleTests {
         screens.screen = screen
         let system = WindowManagerSystem(
             apps: apps, windows: access, watcher: watcher, screens: screens, scheduler: scheduler,
-            inspector: WindowInspectorSystem(picker: picker, panel: panel, clipboard: clipboard))
+            inspector: WindowInspectorSystem(picker: picker, panel: panel, clipboard: clipboard), runner: FakeRunner())
         return WindowManagerModule(system: system, routes: routes, log: Log(writer: RecordingLogWriter()))
     }
 

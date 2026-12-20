@@ -80,10 +80,11 @@ final class RunRaise {
         }
     }
 
-    /// Hides every other visible app when `config` asks for it, for `active`, which just came to the front.
-    func hideOthers(except active: RunningApp, config: WindowManagerConfig) {
+    /// Hides every other visible app but those `kept` when `config` asks for it, for `active`, which
+    /// just came to the front.
+    func hideOthers(except active: RunningApp, config: WindowManagerConfig, keeping kept: Set<Int32> = []) {
         guard Self.hidesOthers(for: active, config: config) else { return }
-        let others = apps.visibleApps().filter { $0.pid != active.pid }
+        let others = apps.visibleApps().filter { $0.pid != active.pid && !kept.contains($0.pid) }
         let failed = others.filter { !apps.hide($0) }.map(\.name)
         if !failed.isEmpty {
             log.report(.couldntHide(failed))

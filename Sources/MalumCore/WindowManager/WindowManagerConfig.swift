@@ -37,6 +37,8 @@ struct WindowManagerConfig: Equatable, Sendable {
     static let allowKey = "allow_hide_minimize"
     /// The key of how far the split keys move a border.
     static let splitStepKey = "split_step_percent"
+    /// The key that puts windows in macOS's full screen, with Reduce motion.
+    static let fullScreenKey = "full_screen"
     /// The table of windows left alone, by a name the person chooses.
     static let floatTable = "floating_windows"
     /// A floating window's app.
@@ -74,6 +76,14 @@ struct WindowManagerConfig: Equatable, Sendable {
                         "How far `split_left`, `split_right`, `split_taller` and `split_shorter` move a border, "
                             + "in percent of the area. \(defaultSplitStep) when it's left out.",
                         .count(splitSteps), [.own(windowsTable, splitStepKey)]),
+                    CatalogSetting(
+                        fullScreenKey,
+                        "Puts each app's window in macOS's full screen while the app has one window, and turns on "
+                            + "Reduce motion, so switching between them fades instead of sliding. An app with a second "
+                            + "window leaves full screen and its windows fill the screen together. Off takes the "
+                            + "windows \(Project.name) put in full screen out again and turns Reduce motion off. Left "
+                            + "out, \(Project.name) leaves full screen and Reduce motion alone.",
+                        .flag, [.own(windowsTable, fullScreenKey)]),
                 ]),
             CatalogTable(
                 name: floatTable, about: "Windows the window manager leaves alone.",
@@ -99,16 +109,25 @@ struct WindowManagerConfig: Equatable, Sendable {
     let floats: [FloatRule]
     /// How far the split keys move a border, in percent of the area.
     let splitStep: Int
+    /// Whether windows go in full screen with Reduce motion on, or out with it off, or nil to leave
+    /// both alone.
+    let fullScreen: Bool?
 
     /// Creates a config, by default the one used when nothing is set.
     init(
         frame: ScreenFrame = .visible, blocksHideMinimize: Bool = true,
-        floats: [FloatRule] = [], splitStep: Int = defaultSplitStep
+        floats: [FloatRule] = [], splitStep: Int = defaultSplitStep, fullScreen: Bool? = nil
     ) {
         self.frame = frame
         self.blocksHideMinimize = blocksHideMinimize
         self.floats = floats
         self.splitStep = splitStep
+        self.fullScreen = fullScreen
+    }
+
+    /// Whether windows go in full screen.
+    var fillsFullScreen: Bool {
+        fullScreen == true
     }
 
     /// Reads `text`, the contents of `window_manager.toml`, through `catalog`: the tables it gave,
@@ -142,9 +161,13 @@ struct WindowManagerConfig: Equatable, Sendable {
             splitStep = step
         }
         let allows = table.value(at: [windowsTable, allowKey]) == .boolean(true)
+        var fullScreen: Bool?
+        if case .boolean(let isOn)? = table.value(at: [windowsTable, fullScreenKey]) {
+            fullScreen = isOn
+        }
         return Self(
             frame: frame, blocksHideMinimize: !allows, floats: floatRules(table[floatTable], report: report),
-            splitStep: splitStep)
+            splitStep: splitStep, fullScreen: fullScreen)
     }
 
     /// The float rules in `value`, a table of them by name, leaving out each one with a problem.

@@ -77,7 +77,8 @@ func makeModules(routes: ModuleRoutes, popup: PopupCenter) -> [any Module] {
         windows: WindowManagerSystem(
             apps: apps, windows: AccessibilityWindows(), watcher: WorkspaceAppWatcher(), screens: MainScreen(),
             inspector: WindowInspectorSystem(
-                picker: ClickPicker(), panel: InspectorWindow(), clipboard: PasteboardClipboard())),
+                picker: ClickPicker(), panel: InspectorWindow(), clipboard: PasteboardClipboard()),
+            runner: runner),
         launcher: LauncherSystem(
             files: files, paths: paths, state: state, apps: apps, folders: FolderWatcher(), popup: popup),
         clipboard: ClipboardSystem(files: files, state: state, clipboard: PasteboardClipboard(), popup: popup),

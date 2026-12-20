@@ -21,15 +21,17 @@ enum WindowLayout {
     private static let floatShare: CGFloat = 0.6
 
     /// What to do with the window `facts` describes, of the app `app`, with `floats` from the settings.
-    /// Ordinary windows are managed. Dialogs, panels, modals, fixed-size and fullscreen windows, and
-    /// those a float rule matches, float.
-    static func classify(_ facts: WindowFacts, app: String?, floats: [FloatRule]) -> WindowKind {
+    /// Ordinary windows are managed. Dialogs, panels, modals, fixed-size windows, those a float rule
+    /// matches, and fullscreen ones unless `fullScreen` says windows go full screen, float.
+    static func classify(_ facts: WindowFacts, app: String?, floats: [FloatRule], fullScreen: Bool = false)
+        -> WindowKind
+    {
         if floats.contains(where: { $0.matches(app: app, title: facts.title) }) {
             return .float(.rule)
         }
         guard let role = facts.role else { return .notReady }
         guard role == windowRole else { return .float(.role(role)) }
-        guard !facts.isFullScreen else { return .float(.fullScreen) }
+        guard fullScreen || !facts.isFullScreen else { return .float(.fullScreen) }
         guard let subrole = facts.subrole, subrole != unknownSubrole else { return .notReady }
         guard subrole == standardSubrole else { return .float(.subrole(subrole)) }
         guard !facts.isModal else { return .float(.modal) }

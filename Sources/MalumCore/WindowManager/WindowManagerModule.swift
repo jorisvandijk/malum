@@ -90,6 +90,12 @@ final class WindowManagerModule: Module {
     @ObservationIgnored private weak var dragged: AppTracker?
     /// The last app raised for a shortcut, or the last window inspected, which tests wait for.
     @ObservationIgnored private(set) var raising: Task<Void, Never>?
+    /// Switches Reduce motion with the full screen setting.
+    @ObservationIgnored private let motion: ReduceMotion
+    /// What Reduce motion was last set to, so it's set again only when the setting changes.
+    @ObservationIgnored private var motionSet: Bool?
+    /// The last change to Reduce motion, which tests wait for.
+    @ObservationIgnored private(set) var motionChange: Task<Void, Never>?
 
     /// Creates the module, off, working through `system`, reading workspace keys from `routes` and
     /// logging to `log`.
@@ -98,6 +104,7 @@ final class WindowManagerModule: Module {
         self.routes = routes
         self.log = log.module(WindowManagerConfig.module)
         runRaise = RunRaise(apps: system.apps, scheduler: system.scheduler, log: self.log)
+        motion = ReduceMotion(runner: system.runner)
         inspector = WindowInspector(
             windows: system.windows, watcher: system.watcher, system: system.inspector, log: self.log)
     }
@@ -113,6 +120,7 @@ final class WindowManagerModule: Module {
             tracker.config = config
         }
         layOutAgain()
+        matchMotion()
     }
 
     /// Starts following the apps, and fills the screen with the windows of those that run.
@@ -123,6 +131,7 @@ final class WindowManagerModule: Module {
         for app in system.watcher.runningApps() {
             track(app)
         }
+        matchMotion()
         status = .running
     }
 
@@ -134,6 +143,7 @@ final class WindowManagerModule: Module {
             tracker.stop()
         }
         trackers = [:]
+        motionSet = nil
         status = .off
     }
 
@@ -205,7 +215,8 @@ final class WindowManagerModule: Module {
         guard let tracker = trackers[pointed.pid] else { return .appNotTracked }
         let kind =
             tracker.kind(of: pointed.window)
-            ?? WindowLayout.classify(pointed.window.facts, app: app?.bundleID, floats: config.floats)
+            ?? WindowLayout.classify(
+                pointed.window.facts, app: app?.bundleID, floats: config.floats, fullScreen: config.fillsFullScreen)
         return .kind(kind)
     }
 
@@ -226,13 +237,21 @@ final class WindowManagerModule: Module {
                 splits[bundleID] = tracker.split
             }
         case .activated(let app):
-            runRaise.hideOthers(except: app, config: config)
+            let fullScreen = trackers.filter { $0.value.isInFullScreen }.keys
+            runRaise.hideOthers(except: app, config: config, keeping: Set(fullScreen))
             trackers[app.pid]?.raiseShown()
         case .unhidden(let pid):
             trackers[pid]?.reconcile()
         case .screensChanged:
             layOutOnceSettled()
         }
+    }
+
+    /// Turns Reduce motion on or off with `full_screen`, when it's set and changed since last time.
+    private func matchMotion() {
+        guard isStarted, let wanted = config.fullScreen, wanted != motionSet else { return }
+        motionSet = wanted
+        motionChange = Task { [motion, log] in await motion.set(wanted, log: log) }
     }
 
     /// Lays the windows out again once a burst of changes to the screens has passed.

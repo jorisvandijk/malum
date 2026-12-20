@@ -76,6 +76,11 @@ extension AccessibilityWindow: AppWindow {
         window.perform(AccessibilityName.raise)
     }
 
+    /// Puts the window in full screen or takes it out, as the green button does.
+    func setFullScreen(_ isOn: Bool) {
+        window.set(AccessibilityName.fullScreen, isOn)
+    }
+
     /// Whether `other` wraps the same window.
     func isSame(as other: any AppWindow) -> Bool {
         guard let other = other as? AccessibilityWindow else { return false }

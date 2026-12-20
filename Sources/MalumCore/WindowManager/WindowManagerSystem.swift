@@ -14,21 +14,23 @@ public struct WindowManagerSystem {
     let scheduler: any WindowScheduler
     /// What the window inspector works through.
     let inspector: WindowInspectorSystem
+    /// Runs `defaults` and `killall` for Reduce motion.
+    let runner: any CommandRunner
 
     /// Gathers the parts the window manager needs.
     public init(
         apps: any AppControl, windows: any WindowAccess, watcher: any AppWatcher, screens: any Screens,
-        inspector: WindowInspectorSystem
+        inspector: WindowInspectorSystem, runner: any CommandRunner
     ) {
         self.init(
             apps: apps, windows: windows, watcher: watcher, screens: screens, scheduler: TaskScheduler(),
-            inspector: inspector)
+            inspector: inspector, runner: runner)
     }
 
     /// Gathers the parts, with a `scheduler` the tests run by hand.
     init(
         apps: any AppControl, windows: any WindowAccess, watcher: any AppWatcher, screens: any Screens,
-        scheduler: any WindowScheduler, inspector: WindowInspectorSystem
+        scheduler: any WindowScheduler, inspector: WindowInspectorSystem, runner: any CommandRunner
     ) {
         self.apps = apps
         self.windows = windows
@@ -36,5 +38,6 @@ public struct WindowManagerSystem {
         self.screens = screens
         self.scheduler = scheduler
         self.inspector = inspector
+        self.runner = runner
     }
 }

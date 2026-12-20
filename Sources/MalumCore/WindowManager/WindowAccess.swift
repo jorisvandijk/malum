@@ -60,6 +60,9 @@ public protocol AppWindow: AnyObject {
     func setOrigin(_ origin: CGPoint)
     /// Brings it in front of its app's other windows and gives it the app's focus.
     func raise()
+    /// Puts it in macOS's own full screen, in a Space of its own, or takes it out. macOS animates
+    /// the change and takes a moment to finish it.
+    func setFullScreen(_ isOn: Bool)
     /// Whether `other` is this same window, read again.
     func isSame(as other: any AppWindow) -> Bool
 }
